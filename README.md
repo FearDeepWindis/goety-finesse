@@ -44,4 +44,4 @@ Configuration is generated at `config\goety_finesse-common.toml`. Available opti
 
 ## License
 
-MIT — see `src\main\resources\META-INF\mods.toml`. Goety Finesse is an unofficial addon and is not affiliated with the Goety author.
+MIT — see [LICENSE](LICENSE) and `src\main\resources\META-INF\mods.toml`. Goety Finesse is an unofficial addon and is not affiliated with the Goety author.
