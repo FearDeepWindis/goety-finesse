@@ -178,7 +178,7 @@ public final class ArcaReviveHelper {
         ServerLevel level = findLevel(serverPlayer.m_20194_(), dimension);
         Vec3 safe = findSafePosition(level, pos);
         if (safe == null) {
-            serverPlayer.m_5661_(Component.m_237115_("message.goety_finesse.arca_point_failed"), false);
+            serverPlayer.m_5661_(Component.m_237115_("message.goety_finesse.arca_point_failed"), true);
             if (DEBUG) {
                 LOGGER.info("[arcatest] compass revive point {} dim={} has no safe spot; fallback to Arca", pos, dimension);
             }
@@ -248,7 +248,7 @@ public final class ArcaReviveHelper {
         CompoundTag data = persistentData(player);
         if (data == null || !data.m_128441_(TAG_LAST_X) || !data.m_128441_(TAG_LAST_Y)
                 || !data.m_128441_(TAG_LAST_Z) || !data.m_128441_(TAG_LAST_DIM)) {
-            player.m_5661_(Component.m_237115_("message.goety_finesse.arca_no_pull"), false);
+            player.m_5661_(Component.m_237115_("message.goety_finesse.arca_no_pull"), true);
             if (DEBUG) {
                 LOGGER.info("[arcatest] no last Arca pull recorded");
             }
@@ -259,7 +259,7 @@ public final class ArcaReviveHelper {
         BlockPos anchor = BlockPos.m_274561_(data.m_128459_(TAG_LAST_X), data.m_128459_(TAG_LAST_Y), data.m_128459_(TAG_LAST_Z));
         Vec3 safe = findSafePosition(level, anchor);
         if (safe == null) {
-            player.m_5661_(Component.m_237115_("message.goety_finesse.arca_return_unavailable"), false);
+            player.m_5661_(Component.m_237115_("message.goety_finesse.arca_return_unavailable"), true);
             if (DEBUG) {
                 LOGGER.info("[arcatest] last Arca pull position {} dim={} unavailable", anchor, dimension);
             }

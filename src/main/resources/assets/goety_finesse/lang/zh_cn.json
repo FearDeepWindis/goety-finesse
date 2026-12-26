@@ -10,8 +10,6 @@
   "enchantment.goety_finesse.tesseract_restoration": "回生",
   "enchantment.goety_finesse.tesseract_restoration.desc": "每秒为收纳在奥术方匣内的仆从恢复 1% 最大生命值。",
   "container.goety_finesse.storage": "储存聚晶包",
-  "message.goety_finesse.no_wand": "没有找到魔杖：请手持魔杖再按 Z",
-  "message.goety_finesse.failed": "操作失败，详情见游戏日志。",
   "hud.goety_finesse.hunt_warning": "猎杀将在 %s 后出现",
   "hud.goety_finesse.wight_hint": "尸鬼已出现：X %s, Y %s, Z %s（距你 %s 格）",
   "hud.goety_finesse.voodoo_target": "巫毒娃娃：%s  X %s  Y %s  Z %s（距你 %s 格）",

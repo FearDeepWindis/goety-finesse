@@ -10,8 +10,6 @@
   "enchantment.goety_finesse.tesseract_restoration": "Restoration",
   "enchantment.goety_finesse.tesseract_restoration.desc": "Restores 1% of max health per second to servants stored in the Esoteric Tesseract.",
   "container.goety_finesse.storage": "Focus Bag Storage",
-  "message.goety_finesse.no_wand": "No wand in hand: hold a wand and press Z",
-  "message.goety_finesse.failed": "Action failed, see the game log.",
   "hud.goety_finesse.hunt_warning": "Illagers will arrive in %s",
   "hud.goety_finesse.wight_hint": "A Wight appeared: X %s, Y %s, Z %s (%s blocks away)",
   "hud.goety_finesse.voodoo_target": "Taglock Kit: %s  X %s  Y %s  Z %s (%s blocks away)",

@@ -44,11 +44,9 @@ public class C2SOpenWandBag {
             EdenStaffCompat.prepareHands(player);
             ItemStack wand = WandUtil.findWand(player);
             if (wand.m_41619_()) {
-                player.m_213846_(Component.m_237115_("message.goety_finesse.no_wand"));
                 return;
             }
             if (!EdenStaffCompat.canEdit(player, wand)) {
-                player.m_213846_(Component.m_237115_("message.goety_finesse.failed"));
                 return;
             }
             EdenStaffCompat.prepare(player, wand);
@@ -60,7 +58,6 @@ public class C2SOpenWandBag {
                     WandFinder.describe(wand));
         } catch (Throwable t) {
             GoetyFocusRevert.LOGGER.error("[goetyfocusrevert] Z: failed to open wand bag storage", t);
-            player.m_213846_(Component.m_237115_("message.goety_finesse.failed"));
         }
     }
 }

@@ -3,7 +3,7 @@ Specification-Title: goety_finesse
 Specification-Vendor: local
 Specification-Version: 1
 Implementation-Title: Goety Finesse
-Implementation-Version: 1.14.0
+Implementation-Version: 1.15.1
 Implementation-Vendor: local
 MixinConfigs: goety_finesse.mixins.json,goety_finesse.goetyominous.mixins
  .json
