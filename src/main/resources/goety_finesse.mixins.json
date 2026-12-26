@@ -1,0 +1,49 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.goetyfocusrevert.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "mixins": [
+    "SoulUsingItemHandlerMixin",
+    "FocusReservationMixin",
+    "CSwapFocusPacketMixin",
+    "CSwapFocusTwoPacketMixin",
+    "CAddFocusToBagPacketMixin",
+    "CAddFocusToInventoryPacketMixin",
+    "TotemFinderMixin",
+    "CBagKeyPacketMixin",
+    "IllagerSpawnerMixin",
+    "WightSpawnerMixin",
+    "TesseractEnchantMixin",
+    "TesseractTickMixin",
+    "EnchantLeakMixin",
+    "TesseractTableMixin",
+    "PendantOfHungerMixin",
+    "SEHelperSoulMixin",
+    "SEHelperMixin",
+    "LivingEntityTotemMixin",
+    "PlayerEatMixin",
+    "LichEventsMixin",
+    "ServerPlayerInvulnerabilityAccessor",
+    "IllagerChestGoalMixin",
+    "AbstractIllagerServantChestMixin",
+    "PrisonerChestMixin",
+    "OminousDecreeChestMixin",
+    "CrusherLootOreMixin",
+    "ExcavatorContainerMixin",
+    "MudGolemChestMixin",
+    "MudGolemContainerMixin",
+    "ExcavationOrderMixin",
+    "IllagerPutLootChestGoalMixin",
+    "IllagerPutFoodChestGoalMixin",
+    "PrisonerPutLootChestGoalMixin",
+    "MudGolemPutLootChestGoalMixin",
+    "CrusherStoreSmeltedGoalMixin"
+  ],
+  "client": [
+    "FocusRadialMenuScreenMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

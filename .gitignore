@@ -1,0 +1,16 @@
+# Build output & local artifacts
+/build/
+/dist/
+/_research/
+/_verify/
+/*.log
+*.bak
+*.bak_*
+/检查启动日志.py
+
+# IDE / OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db

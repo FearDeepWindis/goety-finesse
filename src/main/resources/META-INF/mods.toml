@@ -1,0 +1,46 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="MIT"
+issueTrackerURL="https://github.com/Polarice3/Goety-2/issues"
+
+[[mods]]
+modId="goety_finesse"
+version="1.15.0"
+displayName="Goety Finesse"
+authors="local patch"
+description='''
+A quality-of-life patch mod for Goety (诡厄巧思).
+- Restores the pre-2.5.61 wand/focus interaction: focus is stored in the wand's own internal slot.
+- Z opens the old wand screen renamed "Focus Bag Storage" (储存聚晶包); the held wand stores a Focus Bag / Focus Pack that becomes the preferred bag for all wands.
+- Configurable hunt countdown and wight spawn location HUD for players wearing the Alarming Charm.
+- Four Esoteric Tesseract enchantments moved from Goety Tideburial (tesseract_capacity, tesseract_lightness, tesseract_restoration, tesseract_purge); the Tesseract can now be enchanted at an enchanting table.
+- The Pendant of Hunger no longer eats rotten flesh: it stores soul energy from player kills (half of each kill's soul gain), feeds the wearer with stored soul energy (1 hunger shank + 3 saturation per use), and can revive the wearer before totems/soul arca when charged above 80% (heals 30% max health, grants 5 seconds of vanilla login-style invulnerability, empties the pendant, 180s cooldown shown as the vanilla white item cooldown bar; no buffs; all effects disabled during cooldown).
+- Wearing the Pendant of Hunger lets the wearer eat food even at full hunger (disabled during cooldown). For liches (whose hunger is locked by Goety) the pendant does not feed; instead each Goety lich soul-heal can consume 50 pendant soul to heal a second time.
+- Raiders can now bind and loot any modded block entity that exposes a Forge item handler (for example Sophisticated Storage chests and barrels); this includes Excavator pickaxe/torch trips and MudGolem chests, and transfers are split safely so items above 64 from stack upgrades are not lost. Store goals now also fill stack-upgrade slots above 64 (PutLoot, PutFood, PrisonerPutLoot, Crusher StoreSmelted, MudGolem PutLoot) and treat upgraded containers as not full while they still have room. When Goety Ominous is installed, its piglin servants (including expedition loot chests and the Piglin Forger's ore/putty goals) receive the same soft compatibility.
+- Soft compatibility with AAACat's Eden Staff: focus / focus-bag operations prepare and commit the staff's projected ItemStack, so stored focuses no longer vanish on staffs that keep the real ItemStack outside the inventory.
+- Taglock Kits (voodoo dolls) show their bound target's position above the hotbar while held, and a bound owned servant carried in the inventory swaps positions with the player on lethal damage (consumes one Taglock Kit, applies a 60s item cooldown to all Taglock Kits, and grants 1s of vanilla login-style invulnerability; pendant revive takes priority).
+- Arca Compass: right-click a block to set a personal revive point (like a waystone); on death the revive uses that point when a safe standing spot exists, otherwise falls back to the Soul Arca. Sneak-right-click clears the point. Holding the compass and right-clicking your own Soul Arca returns you to the position from which the Arca last pulled you.
+
+Requires Goety 2.5.62.x.
+'''
+
+[[dependencies.goety_finesse]]
+modId="forge"
+mandatory=true
+versionRange="[47,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.goety_finesse]]
+modId="minecraft"
+mandatory=true
+versionRange="[1.20.1,1.21)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.goety_finesse]]
+modId="goety"
+mandatory=true
+versionRange="[2.5.61,)"
+ordering="AFTER"
+side="BOTH"

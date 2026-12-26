@@ -1,0 +1,47 @@
+# Goety Finesse（诡厄巧思）
+
+A quality-of-life addon mod for **Goety** (Minecraft 1.20.1 / Forge).
+
+Goety Finesse restores the pre-2.5.61 wand/focus behaviour and adds several convenience features. Every change is implemented with Mixins and Forge events; the Goety jar itself is not modified.
+
+## Features
+
+- **Classic wand/focus behaviour** — focus is stored in the wand's own internal slot; focus reservation from the inventory/bag is disabled.
+- **Focus Bag Storage UI** — press `Z` to open the old wand screen renamed "Focus Bag Storage" (储存聚晶包). The held wand stores a Focus Bag / Focus Pack, and that bag becomes the preferred bag for all wands.
+- **Hunt & Wight HUD alerts** — players wearing the Alarming Charm get a configurable countdown above the hotbar before an Illager hunt, and a position hint when a Wight spawns near them.
+- **Tesseract enchantments** — four Esoteric Tesseract enchantments migrated from Goety Tideburial (`tesseract_capacity`, `tesseract_lightness`, `tesseract_restoration`, `tesseract_purge`); the Tesseract can now be enchanted at an enchanting table.
+- **Pendant of Hunger rework** — stores soul energy from player kills, feeds the wearer, and can revive the wearer before totems/the Soul Arca when charged above 80%. Wearing it also lets the wearer eat at full hunger. Liches gain an extra heal by spending pendant soul.
+- **Arca Compass** — right-click a block to set a personal revive point; on death the compass teleports you there when a safe standing spot exists, otherwise falls back to the Soul Arca. Sneak-right-click clears the point. Holding the compass and right-clicking your own Soul Arca returns you to the position from which the Arca last pulled you.
+- **Taglock Kit (voodoo doll)** — shows the bound target's position above the hotbar while held; a bound owned servant carried in the inventory swaps positions with the player on lethal damage.
+- **Modded container compatibility** — raiders can bind and loot any modded block entity exposing a Forge item handler (e.g. Sophisticated Storage), including Excavator and MudGolem goals, with safe splitting for stacks above 64. When Goety Ominous is installed, its piglin servants receive the same compatibility.
+- **AAACat Eden Staff soft compatibility** — focus/focus-bag operations prepare and commit the staff's projected ItemStack.
+- **Goety Ominous soft compatibility** — optional piglin servant container/loot compatibility, loaded only when Goety Ominous is present.
+
+## Requirements
+
+- Minecraft 1.20.1
+- Forge 47.4.28 (loader `[47,)`)
+- Goety 2.5.61+ (tested with Goety 2.5.62.2)
+- Curios (required by Goety)
+
+## Build
+
+The project does not use Gradle. It is built with JDK 22 and the local Forge SRG jars via `build.ps1`:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
+```
+
+`build.ps1` contains local absolute paths (`C:\Program Files\Java\jdk-22`, `D:\MC\.minecraft\...`); adjust the `$JDK`, `$L` and `$mods` variables if your environment differs. The output jar is written to `dist\goety_finesse-<version>.jar`.
+
+## Installation
+
+Drop the built jar into your `mods` folder alongside the required mods.
+
+## Configuration
+
+Configuration is generated at `config\goety_finesse-common.toml`. Available options include hunt warning lead time, wight hint duration, pendant values, voodoo doll swap cooldown/invulnerability, and tesseract enchanting.
+
+## License
+
+MIT — see `src\main\resources\META-INF\mods.toml`. Goety Finesse is an unofficial addon and is not affiliated with the Goety author.
