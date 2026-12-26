@@ -6,7 +6,7 @@ import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
 
-/** 奥术方匣附魔的注册表（从潮葬迁移，命名空间改为 goetyfocusrevert）。 */
+/** 奥术方匣附魔的注册表（命名空间 goetyfocusrevert）。 */
 public final class ModEnchantments {
 
     public static final DeferredRegister<Enchantment> ENCHANTMENTS =

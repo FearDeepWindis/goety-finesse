@@ -15,7 +15,7 @@ import org.apache.logging.log4j.Logger;
 /**
  * Goety Finesse — 「诡厄巫法 Goety」的体验优化补丁：
  * 魔杖/聚晶回退到 2.5.60.x 的内部槽行为、Z 键聚晶包储存界面、玩家告警 HUD，
- * 从潮葬迁移来的奥术方匣四枚附魔，以及灵魂能量驱动的饥饿吊坠。
+ * 奥术方匣四枚附魔，以及灵魂能量驱动的饥饿吊坠。
  *
  * 全部行为通过 Mixin 覆写 Goety 自身的类实现，不改动 Goety 的 jar。
  */
