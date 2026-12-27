@@ -23,7 +23,7 @@ import org.apache.logging.log4j.Logger;
 public class GoetyFocusRevert {
 
     public static final String MODID = "goety_finesse";
-    public static final String VERSION = "1.17.4";
+    public static final String VERSION = "1.18.0";
 
     public static final Logger LOGGER = LogManager.getLogger(MODID);
 
@@ -32,7 +32,7 @@ public class GoetyFocusRevert {
         FMLJavaModLoadingContext.get().getModEventBus().addListener(this::commonSetup);
         ModMenuTypes.MENU_TYPES.register(FMLJavaModLoadingContext.get().getModEventBus());
         ModEnchantments.ENCHANTMENTS.register(FMLJavaModLoadingContext.get().getModEventBus());
-        LOGGER.info("[{}] {} constructed: Goety Finesse (wand/focus revert, focus-bag storage, alerts, tesseract enchantments, soul pendant, voodoo doll, arca compass revive points, soul candle growth, worked-block hopper upgrade support, friendly servant explosion filtering)", MODID, VERSION);
+        LOGGER.info("[{}] {} constructed: Goety Finesse (wand/focus revert, focus-bag storage, alerts, tesseract enchantments, soul pendant, voodoo doll, arca compass revive points, soul candle growth, worked-block hopper upgrade support, friendly servant explosion filtering, grimoire GUI)", MODID, VERSION);
     }
 
     private void commonSetup(final FMLCommonSetupEvent event) {

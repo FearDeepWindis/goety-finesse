@@ -31,5 +31,15 @@
   "message.goety_finesse.arca_returned": "Returned to the last position pulled from by the Soul Arca",
   "message.goety_finesse.arca_return_unavailable": "The last Arca pull position is no longer safe to reach",
   "tooltip.goety_finesse.arca_revive_point": "Arca Compass revive point: X %s, Y %s, Z %s (%s)",
-  "tooltip.goety_finesse.arca_hint": "Right-click a block to set the revive point; sneak-right-click air to clear; right-click your own Soul Arca to return to the last pull position"
+  "tooltip.goety_finesse.arca_hint": "Right-click a block to set the revive point; sneak-right-click air to clear; right-click your own Soul Arca to return to the last pull position",
+  "gui.goety_finesse.grimoire.tab.individuals": "Individuals",
+  "gui.goety_finesse.grimoire.tab.species": "Species",
+  "gui.goety_finesse.grimoire.search": "Search name or ID",
+  "gui.goety_finesse.grimoire.empty": "Nothing recorded",
+  "gui.goety_finesse.grimoire.empty_nearby": "No living entities within 8 blocks",
+  "gui.goety_finesse.grimoire.empty_candidates": "Nothing to add",
+  "gui.goety_finesse.grimoire.refresh": "Refresh",
+  "gui.goety_finesse.grimoire.nearby": "Within 8 blocks",
+  "gui.goety_finesse.grimoire.add_species": "Add species",
+  "gui.goety_finesse.grimoire.distance": "%s blocks"
 }

@@ -1,6 +1,7 @@
 package com.goetyfocusrevert.network;
 
 import com.goetyfocusrevert.GoetyFocusRevert;
+import com.goetyfocusrevert.grimoire.GrimoireSnapshot;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.network.PacketDistributor;
@@ -45,6 +46,16 @@ public final class ModNetwork {
                 .decoder(S2CVoodooTarget::decode)
                 .consumerMainThread((msg, ctx) -> S2CVoodooTarget.handle(msg))
                 .add();
+        CHANNEL.messageBuilder(C2SGrimoireAction.class, 4)
+                .encoder(C2SGrimoireAction::encode)
+                .decoder(C2SGrimoireAction::decode)
+                .consumerMainThread((msg, ctx) -> C2SGrimoireAction.handle(ctx.get().getSender(), msg))
+                .add();
+        CHANNEL.messageBuilder(S2CGrimoireData.class, 5)
+                .encoder(S2CGrimoireData::encode)
+                .decoder(S2CGrimoireData::decode)
+                .consumerMainThread((msg, ctx) -> S2CGrimoireData.handle(msg))
+                .add();
     }
 
     /** Sends our hunt countdown packet through OUR channel (never Goety's channel). */
@@ -62,5 +73,10 @@ public final class ModNetwork {
                                         double x, double y, double z, boolean sameDimension, String dimension) {
         CHANNEL.send(PacketDistributor.PLAYER.with(() -> player),
                 new S2CVoodooTarget(name, hasPosition, x, y, z, sameDimension, dimension));
+    }
+
+    /** Sends grimoire state to the client screen. */
+    public static void sendGrimoireData(ServerPlayer player, GrimoireSnapshot snapshot) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new S2CGrimoireData(snapshot));
     }
 }

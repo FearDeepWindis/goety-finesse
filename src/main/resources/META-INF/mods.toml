@@ -5,7 +5,7 @@ issueTrackerURL="https://github.com/FearDeepWindis/goety-finesse/issues"
 
 [[mods]]
 modId="goety_finesse"
-version="1.17.4"
+version="1.18.0"
 displayName="Goety Finesse"
 authors="local patch"
 description='''
@@ -21,6 +21,7 @@ A quality-of-life patch mod for Goety (诡厄巧思).
 - Soul Candlesticks supplying soul energy to Necro Braziers or Brew Cauldrons grow stronger the longer they supply continuously: every 5 seconds of active supply increases their output along 1, 2, 3, 4, 6, 8, 12, 16 soul per tick (capped at 16); a gap of more than 5 seconds resets the growth, and the supply is always clamped to the souls actually available in the Cursed Cage. The last soul point can now also be drained (no free progress when the cage holds exactly the supplied amount).
 - Goety's hopper-accessible workstation containers (Cursed Infuser, Grim Infuser, Soul Absorber, Soul Mender, Training blocks) expose a Forge item handler capability so container-aware hopper upgrades (for example Sophisticated Storage's hopper upgrade) can see them.
 - Explosions caused by an owned servant (such as the Warlock Servant's Snap Fungus) no longer damage or knock back the servant's owner, other servants of the same owner, or allies; enemy entities are unaffected.
+- The three Goety grimoires (Goodwill, Grudges, Grounding) now open a custom two-page book screen on right-clicking air: record or remove species manually, search species by name/id, and add individual entities from a list of living entities within 8 blocks. The screen uses background art cropped from Goety's own MIT-licensed book texture; recorded species/entities use Goety's own SEHelper lists.
 - Soft compatibility with AAACat's Eden Staff: focus / focus-bag operations prepare and commit the staff's projected ItemStack, so stored focuses no longer vanish on staffs that keep the real ItemStack outside the inventory.
 - Taglock Kits (voodoo dolls) show their bound target's position above the hotbar while held, and a bound owned servant carried in the inventory swaps positions with the player on lethal damage (consumes one Taglock Kit, applies a 60s item cooldown to all Taglock Kits, and grants 1s of vanilla login-style invulnerability; pendant revive takes priority).
 - Arca Compass: right-click a block to set a personal revive point (like a waystone); on death the revive uses that point when a safe standing spot exists, otherwise falls back to the Soul Arca. Sneak-right-click clears the point. Holding the compass and right-clicking your own Soul Arca returns you to the position from which the Arca last pulled you.

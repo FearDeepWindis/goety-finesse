@@ -3,7 +3,7 @@
 $ErrorActionPreference = 'Stop'
 
 $root = $PSScriptRoot
-$ver  = '1.17.4'
+$ver  = '1.18.0'
 $name = "goety_finesse-$ver"
 
 $JDK     = 'C:\Program Files\Java\jdk-22'
