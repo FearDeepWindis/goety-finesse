@@ -42,17 +42,12 @@ public abstract class IllagerChestGoalMixin {
             return;
         }
         int maxStack = itemStack.m_41741_();
-        // "Take the whole stack" callers (e.g. Crusher saddle/putty looting)
-        // pass the chest stack's full count. In a stack-upgraded chest that
-        // count can be far beyond one normal stack; cap those requests to one
-        // normal stack (or one item for unstackable equipment) so a single
-        // servant does not vacuum the entire upgraded stack in one visit.
-        // Small explicit requests (12-item loot goals, Chef amounts) keep
-        // their original limit.
-        int wanted = Math.min(amount, itemStack.m_41613_());
-        if (amount >= itemStack.m_41613_() && itemStack.m_41613_() > Math.max(12, maxStack)) {
-            wanted = Math.min(wanted, maxStack);
-        }
+        // "Take the whole stack" callers pass the chest stack's full count,
+        // and stack-upgraded chests can hold far more than one normal stack.
+        // Always cap a single take to the item's own max stack size (one for
+        // unstackable tools/armor), so one servant never vacuums an entire
+        // upgraded stack (e.g. 8 pickaxes) in a single visit.
+        int wanted = Math.min(amount, Math.min(itemStack.m_41613_(), maxStack));
         if (wanted <= 0) {
             return;
         }

@@ -515,6 +515,8 @@ public final class ChestLootSelfTest {
         Prisoner prisoner = ModEntityType.PRISONER.get().m_20615_(level);
         execute(level, player, pos, prisoner, new Prisoner.PrisonerGetPickChestGoal<>(prisoner),
                 "upgraded pickaxe");
+        LOG.info("[chesttest] upgraded pickaxe mainhand={} expected=1 chestSlot7={} expected=69",
+                prisoner.m_21205_().m_41613_(), handler.getStackInSlot(7).m_41613_());
 
         LOG.info("[chesttest] upgraded chest after all={}", describe(handler));
 
@@ -534,6 +536,31 @@ public final class ChestLootSelfTest {
         MudGolem mudGolem = ModEntityType.MUD_GOLEM.get().m_20615_(level);
         Container golemContainer = mudGolem.getContainerAt(pos);
         LOG.info("[chesttest] mudgolem container={}", golemContainer != null);
+
+        // Crusher loop guard: with one free inventory slot the chest probe
+        // (64 raw iron) still fits in inventory.canAddItem, but the Crusher
+        // needs to keep one empty slot for smelted output. hasAnythingToTake
+        // must mirror chestInteract's reserve and stop the goal from looping.
+        try {
+            clearHandler(handler);
+            Item rawIron = item("minecraft", "raw_iron");
+            set(handler, 0, rawIron, 64);
+            CrusherServant loopCrusher = ModEntityType.CRUSHER_SERVANT.get().m_20615_(level);
+            ((IOwned) loopCrusher).setTrueOwner(player);
+            loopCrusher.getClass().getMethod("setChestPos", BlockPos.class).invoke(loopCrusher, pos);
+            loopCrusher.getClass().getMethod("setChestDim", String.class)
+                    .invoke(loopCrusher, level.m_46472_().m_135782_().toString());
+            CrusherServant.LootOreGoal<CrusherServant> loopGoal =
+                    new CrusherServant.LootOreGoal<>(loopCrusher);
+            fillInv(loopCrusher, item("minecraft", "iron_ingot"), 1);
+            LOG.info("[chesttest] crusher loop one-empty hasAnything={} expected=false",
+                    loopGoal.hasAnythingToTake(level));
+            fillInv(loopCrusher, item("minecraft", "iron_ingot"), 2);
+            LOG.info("[chesttest] crusher loop two-empty hasAnything={} expected=true",
+                    loopGoal.hasAnythingToTake(level));
+        } catch (Throwable t) {
+            LOG.error("[chesttest] crusher loop guard ERROR", t);
+        }
     }
 
     private static void runPutScenarios(ServerLevel level, ServerPlayer player, BlockPos pos, IItemHandler handler) {
@@ -621,6 +648,28 @@ public final class ChestLootSelfTest {
             return container.m_8020_(slot).m_41613_();
         } catch (Throwable t) {
             return -1;
+        }
+    }
+
+    private static void fillInv(Object servant, Item item, int emptySlots) {
+        try {
+            SimpleContainer container = (SimpleContainer) servant.getClass().getMethod("m_35311_").invoke(servant);
+            int keep = Math.max(0, emptySlots);
+            for (int i = 0; i < container.m_6643_(); ++i) {
+                boolean empty = i >= container.m_6643_() - keep;
+                container.m_6836_(i, empty ? ItemStack.f_41583_ : new ItemStack(item, 64));
+            }
+            container.m_6596_();
+        } catch (Throwable t) {
+            LOG.error("[chesttest] fillInv ERROR", t);
+        }
+    }
+
+    private static void clearHandler(IItemHandler handler) {
+        for (int i = 0; i < handler.getSlots(); ++i) {
+            if (handler instanceof IItemHandlerModifiable modifiable) {
+                modifiable.setStackInSlot(i, ItemStack.f_41583_);
+            }
         }
     }
 

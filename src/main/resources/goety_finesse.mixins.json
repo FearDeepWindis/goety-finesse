@@ -39,6 +39,7 @@
     "PrisonerPutLootChestGoalMixin",
     "MudGolemPutLootChestGoalMixin",
     "CrusherStoreSmeltedGoalMixin",
+    "PrisonerGetPickChestGoalMixin",
     "MobFurnaceGoalMixin",
     "MobCraftingGoalMixin"
   ],
