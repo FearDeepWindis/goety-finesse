@@ -17,8 +17,13 @@ import net.minecraft.world.level.GameType;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
+import top.theillusivec4.curios.api.CuriosApi;
+import top.theillusivec4.curios.api.type.capability.ICuriosItemHandler;
+import top.theillusivec4.curios.api.type.inventory.ICurioStacksHandler;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+
+import java.util.Map;
 
 /**
  * Self-test for the Taglock Kit ("voodoo doll") HUD and lethal-damage swap.
@@ -37,6 +42,7 @@ public final class VoodooDollSelfTest {
     private static double servantStartX;
     private static double servantStartY;
     private static double servantStartZ;
+    private static PillagerServant servant;
 
     private VoodooDollSelfTest() {
     }
@@ -69,6 +75,15 @@ public final class VoodooDollSelfTest {
             lethalTest(level, player);
         } else if (phase == 3 && ticks >= 160) {
             phase = 4;
+            noDollTest(player);
+        } else if (phase == 4 && ticks >= 180) {
+            phase = 5;
+            inventorySlotTest(player);
+        } else if (phase == 5 && ticks >= 200) {
+            phase = 6;
+            curioTest(player);
+        } else if (phase == 6 && ticks >= 220) {
+            phase = 7;
             LOGGER.info("[voodootest] DONE");
         }
     }
@@ -80,7 +95,7 @@ public final class VoodooDollSelfTest {
         startY = player.m_20186_();
         startZ = player.m_20189_();
 
-        PillagerServant servant = ModEntityType.PILLAGER_SERVANT.get().m_20615_(level);
+        servant = ModEntityType.PILLAGER_SERVANT.get().m_20615_(level);
         if (servant == null) {
             LOGGER.info("[voodootest] FAIL: could not create servant");
             phase = 4;
@@ -102,6 +117,100 @@ public final class VoodooDollSelfTest {
                 doll.m_41613_(), TaglockKit.hasEntity(doll), servant.m_5446_().getString(), added,
                 TaglockKit.getEntity(doll) == null ? "null" : TaglockKit.getEntity(doll).m_5446_().getString());
         LOGGER.info("[voodootest] holding doll in main hand for HUD packets");
+    }
+
+    private static void clearInventory(ServerPlayer player) {
+        Inventory inventory = player.m_150109_();
+        for (int slot = 0; slot < inventory.m_6643_(); ++slot) {
+            inventory.m_6836_(slot, ItemStack.f_41583_);
+        }
+        inventory.m_6596_();
+    }
+
+    private static void resetCombatState(ServerPlayer player) {
+        player.m_36335_().m_41527_(ModItems.TAGLOCK_KIT.get());
+        ((ServerPlayerInvulnerabilityAccessor) player).goetyfocusrevert$setSpawnInvulnerableTime(0);
+        player.m_21153_(20.0F);
+    }
+
+    private static ItemStack makeBoundDoll(int count) {
+        ItemStack doll = new ItemStack(ModItems.TAGLOCK_KIT.get(), count);
+        TaglockKit.setEntity(doll, servant);
+        return doll;
+    }
+
+    private static double distance(double x1, double z1, double x2, double z2) {
+        return Math.hypot(x1 - x2, z1 - z2);
+    }
+
+    private static void noDollTest(ServerPlayer player) {
+        // The player carries no doll anywhere: not in hand, not in the inventory, not in a Curios slot.
+        clearInventory(player);
+        resetCombatState(player);
+        double beforeX = player.m_20185_();
+        double beforeZ = player.m_20189_();
+        boolean swapped = VoodooDollHelper.tryLethalSwap(player);
+        boolean moved = distance(beforeX, beforeZ, player.m_20185_(), player.m_20189_()) > 0.01D;
+        LOGGER.info("[voodootest] no-doll: swapped={} moved={} PASS={}",
+                swapped, moved, !swapped && !moved);
+    }
+
+    private static void inventorySlotTest(ServerPlayer player) {
+        clearInventory(player);
+        resetCombatState(player);
+        Inventory inventory = player.m_150109_();
+        ItemStack doll = makeBoundDoll(2);
+        inventory.m_6836_(9, doll);
+        inventory.f_35977_ = 0;
+        double servantX = servant.m_20185_();
+        double servantZ = servant.m_20189_();
+        boolean swapped = VoodooDollHelper.tryLethalSwap(player);
+        ItemStack after = inventory.m_8020_(9);
+        boolean nearServant = distance(player.m_20185_(), player.m_20189_(), servantX, servantZ) < 2.0D;
+        boolean pass = swapped && after.m_41613_() == 1 && nearServant && player.m_6084_();
+        LOGGER.info("[voodootest] inventory-slot9: swapped={} dollCountAfter={} nearServant={} PASS={}",
+                swapped, after.m_41613_(), nearServant, pass);
+    }
+
+    private static void curioTest(ServerPlayer player) {
+        clearInventory(player);
+        resetCombatState(player);
+        ICuriosItemHandler curios = CuriosApi.getCuriosInventory(player).resolve().orElse(null);
+        if (curios == null) {
+            LOGGER.info("[voodootest] curio: SKIP no curios handler");
+            return;
+        }
+        String slotId = null;
+        ICurioStacksHandler stacksHandler = null;
+        for (Map.Entry<String, ICurioStacksHandler> entry : curios.getCurios().entrySet()) {
+            if (entry.getValue().getStacks().getSlots() > 0) {
+                slotId = entry.getKey();
+                stacksHandler = entry.getValue();
+                break;
+            }
+        }
+        if (slotId == null || stacksHandler == null) {
+            LOGGER.info("[voodootest] curio: SKIP no available curio slots");
+            return;
+        }
+        ItemStack doll = makeBoundDoll(1);
+        curios.setEquippedCurio(slotId, 0, doll);
+        ItemStack placed = stacksHandler.getStacks().getStackInSlot(0);
+        if (placed.m_41619_() || !VoodooDollHelper.isBoundDoll(placed)) {
+            LOGGER.info("[voodootest] curio: SKIP placing doll into slot {} failed", slotId);
+            return;
+        }
+        double servantX = servant.m_20185_();
+        double servantZ = servant.m_20189_();
+        boolean swapped = VoodooDollHelper.tryLethalSwap(player);
+        ItemStack after = stacksHandler.getStacks().getStackInSlot(0);
+        boolean nearServant = distance(player.m_20185_(), player.m_20189_(), servantX, servantZ) < 2.0D;
+        boolean pass = swapped && after.m_41619_() && nearServant && player.m_6084_();
+        LOGGER.info("[voodootest] curio: slot={} swapped={} dollCountAfter={} nearServant={} PASS={}",
+                slotId, swapped, after.m_41613_(), nearServant, pass);
+        if (!after.m_41619_()) {
+            stacksHandler.getStacks().setStackInSlot(0, ItemStack.f_41583_);
+        }
     }
 
     private static void lethalTest(ServerLevel level, ServerPlayer player) {

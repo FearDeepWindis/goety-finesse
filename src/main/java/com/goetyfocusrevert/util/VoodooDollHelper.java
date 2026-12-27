@@ -13,10 +13,17 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import top.theillusivec4.curios.api.CuriosApi;
+import top.theillusivec4.curios.api.SlotContext;
+import top.theillusivec4.curios.api.SlotResult;
+import top.theillusivec4.curios.api.type.capability.ICuriosItemHandler;
+import top.theillusivec4.curios.api.type.inventory.ICurioStacksHandler;
+import top.theillusivec4.curios.api.type.inventory.IDynamicStackHandler;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import java.util.Collections;
+import java.util.Optional;
 
 /**
  * Server-side logic for the Goety Taglock Kit (the "voodoo doll"):
@@ -74,51 +81,96 @@ public final class VoodooDollHelper {
                         slot, doll.m_41613_(), target == null ? "null" : target.m_5446_().getString(),
                         target instanceof IServant && ((IServant) target).getTrueOwner() == player);
             }
-            if (target == null || target == player || !target.m_6084_()) {
-                continue;
+            final Inventory finalInventory = inventory;
+            if (attemptSwap(player, doll, target, () -> {
+                doll.m_41774_(1);
+                finalInventory.m_6596_();
+            })) {
+                return true;
             }
-            if (!(target instanceof IServant) || ((IServant) target).getTrueOwner() != player) {
-                continue;
-            }
-            if (!(target.m_9236_() instanceof ServerLevel targetLevel)
-                    || !(player.m_9236_() instanceof ServerLevel playerLevel)) {
-                continue;
-            }
-            double px = player.m_20185_();
-            double py = player.m_20186_();
-            double pz = player.m_20189_();
-            double tx = target.m_20185_();
-            double ty = target.m_20186_();
-            double tz = target.m_20189_();
-
-            boolean servantMoved = target.m_264318_(playerLevel, px, py, pz, Collections.emptySet(),
-                    target.m_146908_(), target.m_146909_());
-            if (DEBUG) {
-                LOGGER.info("[voodootest] servantMoved={} targetLevel={} playerLevel={}",
-                        servantMoved, targetLevel.m_46472_().m_135782_(), playerLevel.m_46472_().m_135782_());
-            }
-            if (!servantMoved) {
-                continue;
-            }
-            player.m_264318_(targetLevel, tx, ty, tz, Collections.emptySet(),
-                    player.m_146908_(), player.m_146909_());
-            player.m_21153_(Math.max(1.0F, player.m_21223_()));
-
-            doll.m_41774_(1);
-            inventory.m_6596_();
-
-            int cooldown = GoetyFocusRevertConfig.VOODOO_COOLDOWN_TICKS.get();
-            if (cooldown > 0) {
-                player.m_36335_().m_41524_(ModItems.TAGLOCK_KIT.get(), cooldown);
-            }
-            int invulnerability = GoetyFocusRevertConfig.VOODOO_INVULNERABILITY_TICKS.get();
-            if (invulnerability > 0) {
-                ((ServerPlayerInvulnerabilityAccessor) player)
-                        .goetyfocusrevert$setSpawnInvulnerableTime(invulnerability);
-            }
-            return true;
         }
-        return false;
+        return tryCurioSwap(player);
+    }
+
+    private static boolean tryCurioSwap(ServerPlayer player) {
+        ICuriosItemHandler curios = CuriosApi.getCuriosInventory(player).resolve().orElse(null);
+        if (curios == null) {
+            return false;
+        }
+        Optional<SlotResult> found = curios.findFirstCurio(stack ->
+                isBoundDoll(stack) && isOwnServantTarget(player, TaglockKit.getEntity(stack)));
+        if (found.isEmpty()) {
+            return false;
+        }
+        SlotResult result = found.get();
+        SlotContext context = result.slotContext();
+        ICurioStacksHandler stacksHandler = curios.getCurios().get(context.identifier());
+        if (stacksHandler == null) {
+            return false;
+        }
+        IDynamicStackHandler curioStacks = stacksHandler.getStacks();
+        if (context.index() < 0 || context.index() >= curioStacks.getSlots()) {
+            return false;
+        }
+        ItemStack doll = result.stack();
+        LivingEntity target = TaglockKit.getEntity(doll);
+        if (DEBUG) {
+            LOGGER.info("[voodootest] curio swap candidate type={} index={} count={} target={}",
+                    context.identifier(), context.index(), doll.m_41613_(),
+                    target == null ? "null" : target.m_5446_().getString());
+        }
+        return attemptSwap(player, doll, target, () -> {
+            doll.m_41774_(1);
+            curioStacks.setStackInSlot(context.index(), doll.m_41619_() ? ItemStack.f_41583_ : doll);
+            stacksHandler.update();
+        });
+    }
+
+    private static boolean isOwnServantTarget(ServerPlayer player, LivingEntity target) {
+        return target != null && target != player && target.m_6084_()
+                && target instanceof IServant && ((IServant) target).getTrueOwner() == player;
+    }
+
+    private static boolean attemptSwap(ServerPlayer player, ItemStack doll, LivingEntity target, Runnable consume) {
+        if (!isOwnServantTarget(player, target)) {
+            return false;
+        }
+        if (!(target.m_9236_() instanceof ServerLevel targetLevel)
+                || !(player.m_9236_() instanceof ServerLevel playerLevel)) {
+            return false;
+        }
+        double px = player.m_20185_();
+        double py = player.m_20186_();
+        double pz = player.m_20189_();
+        double tx = target.m_20185_();
+        double ty = target.m_20186_();
+        double tz = target.m_20189_();
+
+        boolean servantMoved = target.m_264318_(playerLevel, px, py, pz, Collections.emptySet(),
+                target.m_146908_(), target.m_146909_());
+        if (DEBUG) {
+            LOGGER.info("[voodootest] servantMoved={} targetLevel={} playerLevel={}",
+                    servantMoved, targetLevel.m_46472_().m_135782_(), playerLevel.m_46472_().m_135782_());
+        }
+        if (!servantMoved) {
+            return false;
+        }
+        player.m_264318_(targetLevel, tx, ty, tz, Collections.emptySet(),
+                player.m_146908_(), player.m_146909_());
+        player.m_21153_(Math.max(1.0F, player.m_21223_()));
+
+        consume.run();
+
+        int cooldown = GoetyFocusRevertConfig.VOODOO_COOLDOWN_TICKS.get();
+        if (cooldown > 0) {
+            player.m_36335_().m_41524_(ModItems.TAGLOCK_KIT.get(), cooldown);
+        }
+        int invulnerability = GoetyFocusRevertConfig.VOODOO_INVULNERABILITY_TICKS.get();
+        if (invulnerability > 0) {
+            ((ServerPlayerInvulnerabilityAccessor) player)
+                    .goetyfocusrevert$setSpawnInvulnerableTime(invulnerability);
+        }
+        return true;
     }
 
     /**

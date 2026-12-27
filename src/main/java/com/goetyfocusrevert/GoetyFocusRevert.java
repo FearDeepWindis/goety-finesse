@@ -23,7 +23,7 @@ import org.apache.logging.log4j.Logger;
 public class GoetyFocusRevert {
 
     public static final String MODID = "goety_finesse";
-    public static final String VERSION = "1.16.3";
+    public static final String VERSION = "1.17.1";
 
     public static final Logger LOGGER = LogManager.getLogger(MODID);
 
@@ -32,11 +32,11 @@ public class GoetyFocusRevert {
         FMLJavaModLoadingContext.get().getModEventBus().addListener(this::commonSetup);
         ModMenuTypes.MENU_TYPES.register(FMLJavaModLoadingContext.get().getModEventBus());
         ModEnchantments.ENCHANTMENTS.register(FMLJavaModLoadingContext.get().getModEventBus());
-        LOGGER.info("[{}] {} constructed: Goety Finesse (wand/focus revert, focus-bag storage, alerts, tesseract enchantments, soul pendant, voodoo doll, arca compass revive points)", MODID, VERSION);
+        LOGGER.info("[{}] {} constructed: Goety Finesse (wand/focus revert, focus-bag storage, alerts, tesseract enchantments, soul pendant, voodoo doll, arca compass revive points, soul candle growth, worked-block hopper upgrade support)", MODID, VERSION);
     }
 
     private void commonSetup(final FMLCommonSetupEvent event) {
         event.enqueueWork(ModNetwork::init);
-        LOGGER.info("[{}] setup done: 38 base mixins loaded (37 common + 1 client) + 5 optional Goety Ominous piglin mixins when goetyominous is present, Z opens the held wand's focus-bag storage screen, hunting countdown + wight location HUD active, Taglock Kit target HUD + lethal servant swap active, Arca Compass personal revive point + return-to-last-pull active, tesseract enchantments registered, soul pendant active (vanilla cooldown bar, all effects locked during cooldown, eat at full hunger, revive grants 5s login invulnerability, lich extra heal for 50 soul), modded IItemHandler container compatibility active (IllagerChestGoal, Excavator, MudGolem, stack-upgrade safe transfers capped at one normal stack per interaction, store batching, Goety Ominous piglin servants soft compat, workstation upgrades in Sophisticated Storage/Backpacks accepted by furnace/crafting goals), AAACat Eden Staff soft compatibility active", MODID);
+        LOGGER.info("[{}] setup done: 41 base mixins loaded (40 common + 1 client) + 5 optional Goety Ominous piglin mixins when goetyominous is present, Z opens the held wand's focus-bag storage screen, hunting countdown + wight location HUD active, Taglock Kit target HUD + lethal servant swap active, Arca Compass personal revive point + return-to-last-pull active, tesseract enchantments registered, soul pendant active (vanilla cooldown bar, all effects locked during cooldown, eat at full hunger, revive grants 5s login invulnerability, lich extra heal for 50 soul), modded IItemHandler container compatibility active (IllagerChestGoal, Excavator, MudGolem, stack-upgrade safe transfers capped at one normal stack per interaction, store batching, Goety Ominous piglin servants soft compat, workstation upgrades in Sophisticated Storage/Backpacks/Traveler's Backpack accepted by furnace/crafting goals), AAACat Eden Staff soft compatibility active, soul candle growth (mild exponential 1.5x per 5s active supply, cap 16, reset on >5s gap, clamped to cursed cage soul) active, Goety hopper-accessible workstations exposed to container-aware hopper upgrades", MODID);
     }
 }

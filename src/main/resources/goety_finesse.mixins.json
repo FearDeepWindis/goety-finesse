@@ -41,7 +41,10 @@
     "CrusherStoreSmeltedGoalMixin",
     "PrisonerGetPickChestGoalMixin",
     "MobFurnaceGoalMixin",
-    "MobCraftingGoalMixin"
+    "MobCraftingGoalMixin",
+    "SoulCandlestickBlockEntityMixin",
+    "BrewCauldronBlockEntityMixin",
+    "NecroBrazierBlockEntityMixin"
   ],
   "client": [
     "FocusRadialMenuScreenMixin"
