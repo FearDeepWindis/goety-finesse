@@ -34,10 +34,28 @@ public abstract class CrusherLootOreMixin {
         CrusherServant.LootOreGoal<?> goal = (CrusherServant.LootOreGoal<?>) (Object) this;
         SimpleContainer inventory = ((ILooter) base.illager).m_35311_();
         for (ItemStack itemStack : base.getItems(container)) {
-            if (!goal.canTake(itemStack, serverLevel)) {
+            if (itemStack.m_41619_()) {
                 continue;
             }
-            int moved = ChestCompat.moveInto(inventory, itemStack, itemStack.m_41613_());
+            boolean smeltable = CrusherServant.canBeSmelted(itemStack, serverLevel);
+            int wanted = Math.min(itemStack.m_41613_(), itemStack.m_41741_());
+            // LootOreGoal.canTake tests inventory.canAddItem with the whole
+            // chest stack. A stack-upgraded slot can hold far more than one
+            // normal stack, which would wrongly reject the entire stack even
+            // when a single normal stack fits. Test the capped probe instead.
+            if (wanted <= 0 || !goal.canTake(itemStack.m_255036_(wanted), serverLevel)) {
+                continue;
+            }
+            // Smelted output needs a free slot for count>1 stacks. For
+            // non-smeltable crafting ingredients Goety's original canTake
+            // stops once fewer than 4 slots remain; reserving 3 here mirrors
+            // that (one more stack may be taken down to 3 free slots).
+            int reserve = smeltable ? 1 : 3;
+            int take = Math.min(wanted, ChestCompat.maxMovable(inventory, itemStack, wanted, reserve));
+            if (take <= 0) {
+                continue;
+            }
+            int moved = ChestCompat.moveInto(inventory, itemStack, take);
             if (moved > 0) {
                 itemStack.m_41774_(moved);
             }

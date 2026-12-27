@@ -87,21 +87,94 @@ public final class ChestCompat {
         if (inventory == null || source == null || source.m_41619_() || maxAmount <= 0) {
             return 0;
         }
+        // SimpleContainer.addItem places a whole stack into the first empty slot
+        // and only then clamps it to the container's max stack size. For items
+        // whose own max stack size is smaller (tools, armor, ...) that would
+        // stuff dozens of items into one slot. Move manually, respecting both
+        // the container slot limit and the item's own max stack size.
+        int perSlot = stackLimit(inventory, source);
         int wanted = Math.min(maxAmount, source.m_41613_());
-        int chunkLimit = Math.max(1, inventory.m_6893_());
         int remaining = wanted;
         int moved = 0;
-        while (remaining > 0) {
-            int chunk = Math.min(remaining, chunkLimit);
-            ItemStack leftover = inventory.m_19173_(source.m_255036_(chunk));
-            int accepted = chunk - leftover.m_41613_();
-            if (accepted <= 0) {
-                break;
+
+        for (int slot = 0; slot < inventory.m_6643_() && remaining > 0; ++slot) {
+            ItemStack current = inventory.m_8020_(slot);
+            if (current.m_41619_() || !ItemStack.m_150942_(current, source)) {
+                continue;
             }
-            moved += accepted;
-            remaining -= accepted;
+            int room = perSlot - current.m_41613_();
+            if (room <= 0) {
+                continue;
+            }
+            int add = Math.min(room, remaining);
+            current.m_41769_(add);
+            remaining -= add;
+            moved += add;
+        }
+        for (int slot = 0; slot < inventory.m_6643_() && remaining > 0; ++slot) {
+            if (!inventory.m_8020_(slot).m_41619_()) {
+                continue;
+            }
+            int add = Math.min(perSlot, remaining);
+            inventory.m_6836_(slot, source.m_255036_(add));
+            remaining -= add;
+            moved += add;
+        }
+        if (moved > 0) {
+            inventory.m_6596_();
         }
         return moved;
+    }
+
+    /**
+     * Number of completely empty slots in a servant's inventory.
+     */
+    public static int emptySlots(SimpleContainer inventory) {
+        if (inventory == null) {
+            return 0;
+        }
+        int empty = 0;
+        for (int slot = 0; slot < inventory.m_6643_(); ++slot) {
+            if (inventory.m_8020_(slot).m_41619_()) {
+                ++empty;
+            }
+        }
+        return empty;
+    }
+
+    /**
+     * How many items of {@code source} can be added to {@code inventory} while
+     * still leaving at least {@code minEmptyAfter} completely empty slots.
+     * Used so looters keep room for smelting/crafting outputs instead of
+     * filling the whole inventory and deadlocking their crafting goal.
+     */
+    public static int maxMovable(SimpleContainer inventory, ItemStack source, int maxAmount, int minEmptyAfter) {
+        if (inventory == null || source == null || source.m_41619_() || maxAmount <= 0) {
+            return 0;
+        }
+        int empty = emptySlots(inventory);
+        int reserve = Math.max(0, minEmptyAfter);
+        if (empty < reserve) {
+            return 0;
+        }
+        int perSlot = stackLimit(inventory, source);
+        long capacity = (long) perSlot * (empty - reserve);
+        for (int slot = 0; slot < inventory.m_6643_(); ++slot) {
+            ItemStack current = inventory.m_8020_(slot);
+            if (current.m_41619_() || !ItemStack.m_150942_(current, source)) {
+                continue;
+            }
+            int room = perSlot - current.m_41613_();
+            if (room > 0) {
+                capacity += room;
+            }
+        }
+        int limit = (int) Math.min(Integer.MAX_VALUE, capacity);
+        return Math.min(Math.min(maxAmount, source.m_41613_()), limit);
+    }
+
+    private static int stackLimit(SimpleContainer inventory, ItemStack stack) {
+        return Math.max(1, Math.min(inventory.m_6893_(), stack.m_41741_()));
     }
 
     /**

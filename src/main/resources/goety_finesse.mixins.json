@@ -38,7 +38,9 @@
     "IllagerPutFoodChestGoalMixin",
     "PrisonerPutLootChestGoalMixin",
     "MudGolemPutLootChestGoalMixin",
-    "CrusherStoreSmeltedGoalMixin"
+    "CrusherStoreSmeltedGoalMixin",
+    "MobFurnaceGoalMixin",
+    "MobCraftingGoalMixin"
   ],
   "client": [
     "FocusRadialMenuScreenMixin"

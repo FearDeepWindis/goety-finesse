@@ -23,7 +23,7 @@ import org.apache.logging.log4j.Logger;
 public class GoetyFocusRevert {
 
     public static final String MODID = "goety_finesse";
-    public static final String VERSION = "1.15.1";
+    public static final String VERSION = "1.16.0";
 
     public static final Logger LOGGER = LogManager.getLogger(MODID);
 
@@ -37,6 +37,6 @@ public class GoetyFocusRevert {
 
     private void commonSetup(final FMLCommonSetupEvent event) {
         event.enqueueWork(ModNetwork::init);
-        LOGGER.info("[{}] setup done: 36 base mixins loaded (35 common + 1 client) + 5 optional Goety Ominous piglin mixins when goetyominous is present, Z opens the held wand's focus-bag storage screen, hunting countdown + wight location HUD active, Taglock Kit target HUD + lethal servant swap active, Arca Compass personal revive point + return-to-last-pull active, tesseract enchantments registered, soul pendant active (vanilla cooldown bar, all effects locked during cooldown, eat at full hunger, revive grants 5s login invulnerability, lich extra heal for 50 soul), modded IItemHandler container compatibility active (IllagerChestGoal, Excavator, MudGolem, stack-upgrade safe transfers and store batching, Goety Ominous piglin servants soft compat), AAACat Eden Staff soft compatibility active", MODID);
+        LOGGER.info("[{}] setup done: 38 base mixins loaded (37 common + 1 client) + 5 optional Goety Ominous piglin mixins when goetyominous is present, Z opens the held wand's focus-bag storage screen, hunting countdown + wight location HUD active, Taglock Kit target HUD + lethal servant swap active, Arca Compass personal revive point + return-to-last-pull active, tesseract enchantments registered, soul pendant active (vanilla cooldown bar, all effects locked during cooldown, eat at full hunger, revive grants 5s login invulnerability, lich extra heal for 50 soul), modded IItemHandler container compatibility active (IllagerChestGoal, Excavator, MudGolem, stack-upgrade safe transfers capped at one normal stack per interaction, store batching, Goety Ominous piglin servants soft compat, workstation upgrades in Sophisticated Storage/Backpacks accepted by furnace/crafting goals), AAACat Eden Staff soft compatibility active", MODID);
     }
 }

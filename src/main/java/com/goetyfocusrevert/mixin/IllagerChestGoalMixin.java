@@ -2,6 +2,7 @@ package com.goetyfocusrevert.mixin;
 
 import com.Polarice3.Goety.common.entities.ai.IllagerChestGoal;
 import com.Polarice3.Goety.api.entities.ally.illager.ILooter;
+import com.Polarice3.Goety.common.entities.ally.illager.CrusherServant;
 import com.Polarice3.Goety.common.entities.ally.illager.raider.RaiderServant;
 import com.goetyfocusrevert.util.ChestCompat;
 import net.minecraft.core.BlockPos;
@@ -40,12 +41,32 @@ public abstract class IllagerChestGoalMixin {
         if (container == null || itemStack == null || itemStack.m_41619_() || amount <= 0 || this.illager == null) {
             return;
         }
+        int maxStack = itemStack.m_41741_();
+        // "Take the whole stack" callers (e.g. Crusher saddle/putty looting)
+        // pass the chest stack's full count. In a stack-upgraded chest that
+        // count can be far beyond one normal stack; cap those requests to one
+        // normal stack (or one item for unstackable equipment) so a single
+        // servant does not vacuum the entire upgraded stack in one visit.
+        // Small explicit requests (12-item loot goals, Chef amounts) keep
+        // their original limit.
         int wanted = Math.min(amount, itemStack.m_41613_());
+        if (amount >= itemStack.m_41613_() && itemStack.m_41613_() > Math.max(12, maxStack)) {
+            wanted = Math.min(wanted, maxStack);
+        }
         if (wanted <= 0) {
             return;
         }
         SimpleContainer inventory = ((ILooter) this.illager).m_35311_();
-        int moved = ChestCompat.moveInto(inventory, itemStack, wanted);
+        // The Crusher needs at least one free slot so its SmeltingGoal can
+        // accept smelted outputs (its canSmeltStack requires canAddItem for
+        // stacks larger than one). Other raiders use addOrDrop outputs and
+        // keep the original no-reserve behaviour.
+        int reserve = this.illager instanceof CrusherServant ? 1 : 0;
+        int take = Math.min(wanted, ChestCompat.maxMovable(inventory, itemStack, wanted, reserve));
+        if (take <= 0) {
+            return;
+        }
+        int moved = ChestCompat.moveInto(inventory, itemStack, take);
         if (moved > 0) {
             itemStack.m_41774_(moved);
             container.m_6596_();

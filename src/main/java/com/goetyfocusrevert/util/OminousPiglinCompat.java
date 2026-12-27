@@ -50,10 +50,15 @@ public final class OminousPiglinCompat {
                 if (stack == null || stack.m_41619_() || !predicate.test(stack)) {
                     continue;
                 }
-                if (!inventory.m_19183_(stack)) {
+                int wanted = Math.min(stack.m_41613_(), stack.m_41741_());
+                // PiglinForger's inventory is tiny (8 slots) and its SmeltingGoal
+                // drops output if it cannot be added, so always keep one empty
+                // slot for smelted products.
+                int take = Math.min(wanted, ChestCompat.maxMovable(inventory, stack, wanted, 1));
+                if (take <= 0) {
                     continue;
                 }
-                int moved = ChestCompat.moveInto(inventory, stack, stack.m_41613_());
+                int moved = ChestCompat.moveInto(inventory, stack, take);
                 if (moved > 0) {
                     stack.m_41774_(moved);
                     changed = true;

@@ -1,6 +1,7 @@
 package com.goetyfocusrevert.debug;
 
 import com.Polarice3.Goety.api.entities.IOwned;
+import com.Polarice3.Goety.api.entities.IMobCrafter;
 import com.Polarice3.Goety.api.entities.ally.illager.ILooter;
 import com.Polarice3.Goety.common.entities.ModEntityType;
 import com.Polarice3.Goety.common.entities.ai.IllagerChestGoal;
@@ -19,6 +20,7 @@ import com.Polarice3.Goety.common.entities.ally.golem.MudGolem;
 import com.Polarice3.Goety.common.items.ModItems;
 import com.goetyfocusrevert.GoetyFocusRevert;
 import com.goetyfocusrevert.util.ChestCompat;
+import com.goetyfocusrevert.util.WorkstationCompat;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.resources.ResourceLocation;
@@ -163,7 +165,162 @@ public final class ChestLootSelfTest {
             verifyOminous(level, player, sophChest, upgrade);
         }
 
+        runWorkstationScenarios(level, player, sophChest);
+
         LOG.info("[chesttest] DONE");
+    }
+
+    private static void runWorkstationScenarios(ServerLevel level, ServerPlayer player, Block sophChest) {
+        BlockPos base = player.m_20183_().m_7918_(-4, 0, -4);
+        try {
+            // Smelting upgrade: accepted by Crusher and Chef as a furnace.
+            Item smelting = item("sophisticatedstorage", "smelting_upgrade");
+            if (smelting != null) {
+                BlockPos pos = base;
+                if (placeSophChest(level, pos, sophChest, smelting) != null) {
+                    testFurnaceWorkstation(level, player, pos, "smelting", true, true);
+                }
+                clear(level, pos);
+            }
+            // Smoking upgrade: Chef accepts smokers, Crusher does not.
+            Item smoking = item("sophisticatedstorage", "smoking_upgrade");
+            if (smoking != null) {
+                BlockPos pos = base.m_7918_(0, 0, 4);
+                if (placeSophChest(level, pos, sophChest, smoking) != null) {
+                    testFurnaceWorkstation(level, player, pos, "smoking", false, true);
+                }
+                clear(level, pos);
+            }
+            // Blasting upgrade: Crusher accepts blast furnaces, Chef does not.
+            Item blasting = item("sophisticatedstorage", "blasting_upgrade");
+            if (blasting != null) {
+                BlockPos pos = base.m_7918_(4, 0, 0);
+                if (placeSophChest(level, pos, sophChest, blasting) != null) {
+                    testFurnaceWorkstation(level, player, pos, "blasting", true, false);
+                }
+                clear(level, pos);
+            }
+            // Crafting upgrade: Chef accepts a crafting table.
+            Item crafting = item("sophisticatedstorage", "crafting_upgrade");
+            if (crafting != null) {
+                BlockPos pos = base.m_7918_(0, 0, 8);
+                if (placeSophChest(level, pos, sophChest, crafting) != null) {
+                    testCraftWorkstation(level, player, pos, "crafting chest", sophChest, crafting, false);
+                }
+                clear(level, pos);
+            }
+            // Anvil upgrade on a container is its own anvil-type workstation for
+            // servants whose isCraftTable accepts anvils (Crusher / Piglin Forger).
+            Item anvil = item("sophisticatedbackpacks", "anvil_upgrade");
+            if (anvil != null) {
+                BlockPos pos = base.m_7918_(4, 0, 8);
+                if (placeSophChest(level, pos, sophChest, anvil) != null) {
+                    testCraftWorkstation(level, player, pos, "anvil chest", sophChest, anvil, true);
+                }
+                clear(level, pos);
+            }
+        } catch (Throwable t) {
+            LOG.error("[chesttest] workstation ERROR", t);
+        }
+    }
+
+    private static void clear(ServerLevel level, BlockPos pos) {
+        try {
+            level.m_7731_(pos, net.minecraft.world.level.block.Blocks.f_50016_.m_49966_(), 3);
+        } catch (Throwable ignored) {
+            // best-effort cleanup between workstation scenarios
+        }
+    }
+
+    private static void testFurnaceWorkstation(ServerLevel level, ServerPlayer player, BlockPos pos,
+                                              String label, boolean crusherExpected, boolean chefExpected) {
+        try {
+            CrusherServant crusher = ModEntityType.CRUSHER_SERVANT.get().m_20615_(level);
+            ((IOwned) crusher).setTrueOwner(player);
+            prepareNear(level, crusher, pos);
+            setInv(crusher, item("minecraft", "raw_iron"), 0, 3);
+            CrusherServant.SmeltingGoal<CrusherServant> smelt =
+                    new CrusherServant.SmeltingGoal<>(crusher);
+            BlockPos found = smelt.findFurnace();
+            boolean canUse = smelt.m_8036_();
+            boolean continueUse = smelt.m_8045_();
+            LOG.info("[chesttest] workstation {} crusher expected={} found={} canUse={} continue={} compat={}",
+                    label, crusherExpected, found, canUse, continueUse,
+                    WorkstationCompat.isFurnace(level, pos, level.m_8055_(pos), crusher));
+            if (found != null && crusherExpected) {
+                runSmelt(smelt, level);
+                LOG.info("[chesttest] workstation {} crusher after smelt inv={}", label, inv(crusher));
+            } else {
+                smelt.m_8041_();
+            }
+
+            VindicatorChefServant chef = ModEntityType.VINDICATOR_CHEF_SERVANT.get().m_20615_(level);
+            ((IOwned) chef).setTrueOwner(player);
+            prepareNear(level, chef, pos);
+            setInv(chef, item("minecraft", "beef"), 0, 3);
+            VindicatorChefServant.CookingGoal<VindicatorChefServant> cook =
+                    new VindicatorChefServant.CookingGoal<>(chef);
+            BlockPos chefFound = cook.findFurnace();
+            boolean chefCanUse = cook.m_8036_();
+            boolean chefContinue = cook.m_8045_();
+            LOG.info("[chesttest] workstation {} chef expected={} found={} canUse={} continue={} compat={}",
+                    label, chefExpected, chefFound, chefCanUse, chefContinue,
+                    WorkstationCompat.isFurnace(level, pos, level.m_8055_(pos), chef));
+            if (chefFound != null && chefExpected) {
+                runSmelt(cook, level);
+                LOG.info("[chesttest] workstation {} chef after cook inv={}", label, inv(chef));
+            } else {
+                cook.m_8041_();
+            }
+        } catch (Throwable t) {
+            LOG.error("[chesttest] workstation " + label + " ERROR", t);
+        }
+    }
+
+    private static void testCraftWorkstation(ServerLevel level, ServerPlayer player, BlockPos pos,
+                                              String label, Block block, Item upgrade, boolean anvil) {
+        try {
+            VindicatorChefServant chef = ModEntityType.VINDICATOR_CHEF_SERVANT.get().m_20615_(level);
+            ((IOwned) chef).setTrueOwner(player);
+            prepareNear(level, chef, pos);
+            VindicatorChefServant.CraftingGoal<VindicatorChefServant> craft =
+                    new VindicatorChefServant.CraftingGoal<>(chef);
+            BlockPos found = craft.findCraftTable();
+            LOG.info("[chesttest] workstation {} chef craft expected={} found={} compat={}",
+                    label, !anvil, found, WorkstationCompat.isCraftTable(level, pos, level.m_8055_(pos), chef));
+            craft.m_8041_();
+
+            CrusherServant crusher = ModEntityType.CRUSHER_SERVANT.get().m_20615_(level);
+            ((IOwned) crusher).setTrueOwner(player);
+            prepareNear(level, crusher, pos);
+            CrusherServant.ForgeArmorGoal<CrusherServant> forge =
+                    new CrusherServant.ForgeArmorGoal<>(crusher);
+            BlockPos crusherFound = forge.findCraftTable();
+            LOG.info("[chesttest] workstation {} crusher craft expected={} found={} compat={}",
+                    label, anvil, crusherFound, WorkstationCompat.isCraftTable(level, pos, level.m_8055_(pos), crusher));
+            forge.m_8041_();
+        } catch (Throwable t) {
+            LOG.error("[chesttest] workstation " + label + " ERROR", t);
+        }
+    }
+
+    private static void prepareNear(ServerLevel level, Mob mob, BlockPos pos) {
+        mob.m_6034_(pos.m_123341_() + 0.5, pos.m_123342_() + 1.0, pos.m_123343_() + 0.5);
+        mob.m_21530_();
+    }
+
+    private static void runSmelt(Object goal, ServerLevel level) {
+        try {
+            java.lang.reflect.Method start = goal.getClass().getMethod("m_8056_");
+            java.lang.reflect.Method tick = goal.getClass().getMethod("m_8037_");
+            start.invoke(goal);
+            for (int i = 0; i < 105; ++i) {
+                tick.invoke(goal);
+            }
+            goal.getClass().getMethod("m_8041_").invoke(goal);
+        } catch (Throwable t) {
+            LOG.error("[chesttest] runSmelt ERROR", t);
+        }
     }
 
     private static void verifyOminous(ServerLevel level, ServerPlayer player, Block sophChest, Item upgrade) {
