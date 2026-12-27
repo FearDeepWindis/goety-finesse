@@ -166,6 +166,7 @@ public final class ChestLootSelfTest {
         }
 
         runWorkstationScenarios(level, player, sophChest);
+        runTravelersWorkstationScenarios(level, player);
 
         LOG.info("[chesttest] DONE");
     }
@@ -221,6 +222,82 @@ public final class ChestLootSelfTest {
             }
         } catch (Throwable t) {
             LOG.error("[chesttest] workstation ERROR", t);
+        }
+    }
+
+    private static void runTravelersWorkstationScenarios(ServerLevel level, ServerPlayer player) {
+        Block backpackBlock = block("travelersbackpack", "standard");
+        Item backpackItem = item("travelersbackpack", "standard");
+        if (backpackBlock == null || backpackItem == null) {
+            LOG.info("[chesttest] travelersbackpack not present, skip traveler scenarios");
+            return;
+        }
+        BlockPos base = player.m_20183_().m_7918_(20, 0, -4);
+        try {
+            testTravelerFurnace(level, player, base, backpackBlock, backpackItem,
+                    "travelers furnace", "furnace_upgrade", true, true);
+            testTravelerFurnace(level, player, base.m_7918_(0, 0, 4), backpackBlock, backpackItem,
+                    "travelers smoker", "smoker_upgrade", false, true);
+            testTravelerFurnace(level, player, base.m_7918_(4, 0, 0), backpackBlock, backpackItem,
+                    "travelers blast furnace", "blast_furnace_upgrade", true, false);
+            BlockPos craftPos = base.m_7918_(0, 0, 8);
+            if (placeTravelersBackpack(level, craftPos, backpackBlock, backpackItem,
+                    item("travelersbackpack", "crafting_upgrade")) != null) {
+                testCraftWorkstation(level, player, craftPos, "travelers crafting", backpackBlock,
+                        item("travelersbackpack", "crafting_upgrade"), false);
+            }
+            clear(level, craftPos);
+            BlockPos anvilPos = base.m_7918_(4, 0, 8);
+            Item anvilUpgrade = item("travelersbackpack", "anvil_upgrade");
+            if (anvilUpgrade != null && placeTravelersBackpack(level, anvilPos, backpackBlock, backpackItem,
+                    anvilUpgrade) != null) {
+                testCraftWorkstation(level, player, anvilPos, "travelers anvil", backpackBlock,
+                        anvilUpgrade, true);
+            }
+            clear(level, anvilPos);
+        } catch (Throwable t) {
+            LOG.error("[chesttest] travelers workstation ERROR", t);
+        }
+    }
+
+    private static void testTravelerFurnace(ServerLevel level, ServerPlayer player, BlockPos pos,
+                                            Block block, Item backpackItem, String label,
+                                            String upgradePath, boolean crusherExpected, boolean chefExpected) {
+        Item upgrade = item("travelersbackpack", upgradePath);
+        if (upgrade == null || placeTravelersBackpack(level, pos, block, backpackItem, upgrade) == null) {
+            LOG.info("[chesttest] travelers {} skipped (upgrade missing={})", label, upgrade == null);
+            return;
+        }
+        testFurnaceWorkstation(level, player, pos, label, crusherExpected, chefExpected);
+        clear(level, pos);
+    }
+
+    private static Object placeTravelersBackpack(ServerLevel level, BlockPos pos, Block block,
+                                                 Item backpackItem, Item upgrade) {
+        try {
+            level.m_7731_(pos, block.m_49966_(), 3);
+            BlockEntity be = level.m_7702_(pos);
+            if (be == null) {
+                LOG.error("[chesttest] travelers no block entity at {}", pos);
+                return null;
+            }
+            be.getClass().getMethod("setBackpack", ItemStack.class).invoke(be, new ItemStack(backpackItem));
+            Object wrapper = be.getClass().getMethod("getWrapper").invoke(be);
+            Object manager = wrapper.getClass().getMethod("getUpgradeManager").invoke(wrapper);
+            Object handler = manager.getClass().getMethod("getUpgradesHandler").invoke(manager);
+            if (!(handler instanceof IItemHandlerModifiable modifiable) || modifiable.getSlots() <= 0) {
+                LOG.error("[chesttest] travelers upgrade handler unavailable");
+                return null;
+            }
+            if (upgrade != null) {
+                modifiable.setStackInSlot(0, new ItemStack(upgrade));
+            }
+            LOG.info("[chesttest] placed travelers backpack be={} upgradeSlots={} upgrade0={}",
+                    be.getClass().getName(), modifiable.getSlots(), modifiable.getStackInSlot(0).m_41778_());
+            return wrapper;
+        } catch (Throwable t) {
+            LOG.error("[chesttest] placeTravelersBackpack ERROR", t);
+            return null;
         }
     }
 

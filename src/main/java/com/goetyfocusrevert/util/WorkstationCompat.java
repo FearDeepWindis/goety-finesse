@@ -16,21 +16,27 @@ import net.minecraftforge.registries.ForgeRegistries;
 
 /**
  * Reflection-only bridge that lets Goety's crafting/furnace goals treat
- * Sophisticated Storage / Sophisticated Backpacks containers with workstation
- * upgrades (smelting, smoking, blasting, crafting, anvil, stonecutter) as the
- * matching workstation.
+ * Sophisticated Storage / Sophisticated Backpacks containers and placed
+ * Traveler's Backpack blocks with workstation upgrades (smelting/furnace,
+ * smoking/smoker, blasting/blast furnace, crafting, anvil, stonecutter) as
+ * the matching workstation.
  *
- * <p>No optional-mod classes are referenced at compile time; the upgrade
- * handler is discovered by method name on the block entity's storage wrapper.
- * When the optional mod is absent the reflection calls simply fail and the
- * original Goety logic keeps working.</p>
+ * <p>No optional-mod classes are referenced at compile time. Sophisticated
+ * Storage/Backpacks upgrade slots are found through
+ * {@code getStorageWrapper().getUpgradeHandler()}; placed Traveler's Backpack
+ * blocks expose them through
+ * {@code getWrapper().getUpgradeManager().getUpgradesHandler()}. When the
+ * optional mod is absent the reflection calls simply fail and the original
+ * Goety logic keeps working.</p>
  */
 public final class WorkstationCompat {
 
     private static final String AUTO_PREFIX = "auto_";
-    private static final String SMELTING = "smelting_upgrade";
-    private static final String SMOKING = "smoking_upgrade";
-    private static final String BLASTING = "blasting_upgrade";
+    // Sophisticated Storage/Backpacks use smelting/smoking/blasting_upgrade;
+    // Traveler's Backpack uses furnace/smoker/blast_furnace_upgrade.
+    private static final String[] FURNACE_UPGRADES = {"smelting_upgrade", "furnace_upgrade"};
+    private static final String[] SMOKER_UPGRADES = {"smoking_upgrade", "smoker_upgrade"};
+    private static final String[] BLAST_FURNACE_UPGRADES = {"blasting_upgrade", "blast_furnace_upgrade"};
     private static final String CRAFTING = "crafting_upgrade";
     private static final String ANVIL = "anvil_upgrade";
     private static final String STONECUTTER = "stonecutter_upgrade";
@@ -61,13 +67,14 @@ public final class WorkstationCompat {
         if (upgrades.isEmpty()) {
             return false;
         }
-        if (hasUpgrade(upgrades, SMELTING) && acceptsFurnace(crafter, vanillaBlock("furnace"))) {
+        if (hasUpgrade(upgrades, FURNACE_UPGRADES) && acceptsFurnace(crafter, vanillaBlock("furnace"))) {
             return true;
         }
-        if (hasUpgrade(upgrades, SMOKING) && acceptsFurnace(crafter, vanillaBlock("smoker"))) {
+        if (hasUpgrade(upgrades, SMOKER_UPGRADES) && acceptsFurnace(crafter, vanillaBlock("smoker"))) {
             return true;
         }
-        return hasUpgrade(upgrades, BLASTING) && acceptsFurnace(crafter, vanillaBlock("blast_furnace"));
+        return hasUpgrade(upgrades, BLAST_FURNACE_UPGRADES)
+                && acceptsFurnace(crafter, vanillaBlock("blast_furnace"));
     }
 
     /**
@@ -124,12 +131,14 @@ public final class WorkstationCompat {
         }
     }
 
-    private static boolean hasUpgrade(List<String> upgrades, String upgrade) {
-        String auto = AUTO_PREFIX + upgrade;
-        for (String id : upgrades) {
-            if (id.equals(upgrade) || id.endsWith(":" + upgrade)
-                    || id.equals(auto) || id.endsWith(":" + auto)) {
-                return true;
+    private static boolean hasUpgrade(List<String> upgrades, String... names) {
+        for (String name : names) {
+            String auto = AUTO_PREFIX + name;
+            for (String id : upgrades) {
+                if (id.equals(name) || id.endsWith(":" + name)
+                        || id.equals(auto) || id.endsWith(":" + auto)) {
+                    return true;
+                }
             }
         }
         return false;
@@ -140,12 +149,8 @@ public final class WorkstationCompat {
             return List.of();
         }
         try {
-            Object wrapper = invokeNoArg(blockEntity, "getStorageWrapper");
-            if (wrapper == null) {
-                return List.of();
-            }
-            Object handler = invokeNoArg(wrapper, "getUpgradeHandler");
-            if (!(handler instanceof IItemHandler itemHandler)) {
+            IItemHandler itemHandler = findUpgradeHandler(blockEntity);
+            if (itemHandler == null) {
                 return List.of();
             }
             List<String> ids = new ArrayList<>();
@@ -167,6 +172,37 @@ public final class WorkstationCompat {
         } catch (Throwable ignored) {
             return List.of();
         }
+    }
+
+    private static IItemHandler findUpgradeHandler(BlockEntity blockEntity) {
+        // Sophisticated Storage / Sophisticated Backpacks
+        try {
+            Object wrapper = invokeNoArg(blockEntity, "getStorageWrapper");
+            if (wrapper != null) {
+                Object handler = invokeNoArg(wrapper, "getUpgradeHandler");
+                if (handler instanceof IItemHandler itemHandler) {
+                    return itemHandler;
+                }
+            }
+        } catch (Throwable ignored) {
+            // not a Sophisticated container
+        }
+        // Traveler's Backpack placed block entity
+        try {
+            Object wrapper = invokeNoArg(blockEntity, "getWrapper");
+            if (wrapper != null) {
+                Object manager = invokeNoArg(wrapper, "getUpgradeManager");
+                if (manager != null) {
+                    Object handler = invokeNoArg(manager, "getUpgradesHandler");
+                    if (handler instanceof IItemHandler itemHandler) {
+                        return itemHandler;
+                    }
+                }
+            }
+        } catch (Throwable ignored) {
+            // not a Traveler's Backpack block entity
+        }
+        return null;
     }
 
     private static Object invokeNoArg(Object target, String methodName) throws Exception {
