@@ -21,11 +21,18 @@ public final class ContainerHandlerProvider implements ICapabilityProvider {
 
     @SuppressWarnings("unchecked")
     public ContainerHandlerProvider(WorldlyContainer container) {
-        this.unsided = LazyOptional.of(() -> new SidedInvWrapper(container, null));
+        this.unsided = LazyOptional.of(() -> createHandler(container, null));
         this.sided = new LazyOptional[Direction.values().length];
         for (Direction direction : Direction.values()) {
-            this.sided[direction.ordinal()] = LazyOptional.of(() -> new SidedInvWrapper(container, direction));
+            this.sided[direction.ordinal()] = LazyOptional.of(() -> createHandler(container, direction));
         }
+    }
+
+    private static IItemHandler createHandler(WorldlyContainer container, Direction side) {
+        if (GoetyContainerHandler.supports(container)) {
+            return new GoetyContainerHandler(container);
+        }
+        return new SidedInvWrapper(container, side);
     }
 
     @Override
