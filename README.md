@@ -17,6 +17,7 @@ Goety Finesse restores the pre-2.5.61 wand/focus behaviour and adds several conv
 - **Workstation upgrades** — a Sophisticated Storage / Sophisticated Backpacks container or a placed Traveler's Backpack block with a smelting/furnace, smoking/smoker, blasting/blast-furnace, crafting, anvil or stonecutter upgrade works as the matching workstation for Goety's furnace/crafting goals (Vindicator Chef, Crusher and, when installed, Piglin Forger).
 - **Soul Candle growth** — a soul candlestick continuously supplying a Necro Brazier or Brew Cauldron grows its supply by one step per 5 seconds of continuous supply (1 → 2 → 3 → 4 → 6 → 8 → 12 → 16, capped). A gap of more than 5 seconds resets growth; supply never exceeds the soul actually available in its Cursed Cage.
 - **Hopper upgrade container support** — Goety hopper-accessible workstation containers (Cursed Infuser, Grim Infuser, Soul Absorber, Soul Mender, Training Dummy) expose a Forge item handler so Sophisticated Storage/Backpacks hopper upgrades can interact with them.
+- **Servant explosion friendly-fire guard** — explosions caused by an owned servant (for example the Warlock Servant's Snap Fungus) no longer damage or knock back the caster, its owner, other servants of the same owner, or allies; enemy entities are unaffected.
 - **AAACat Eden Staff soft compatibility** — focus/focus-bag operations prepare and commit the staff's projected ItemStack.
 - **Goety Ominous soft compatibility** — optional piglin servant container/loot compatibility, loaded only when Goety Ominous is present.
 
