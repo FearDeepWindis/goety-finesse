@@ -18,8 +18,8 @@ import net.minecraftforge.fml.common.Mod;
 
 /**
  * 方舟指针交互：
- * - 右键方块：把点击面外侧的方块位置设为指针的复活点；
- * - 潜行右键方块/空中：清除指针的复活点；
+ * - 右键方块：把被点击的方块本身设为指针的复活点（与指路石一致，潜行时也绑定）；
+ * - 潜行右键空气：清除指针的复活点；
  * - 手持指针右键自己的灵魂方舟：传送回上次被灵魂方舟拉回前所在的位置。
  */
 @Mod.EventBusSubscriber(modid = GoetyFocusRevert.MODID)
@@ -39,12 +39,8 @@ public final class ArcaEvents {
             Level level = event.getLevel();
             if (ArcaReviveHelper.isOwnArca(level, event.getPos(), player)) {
                 ArcaReviveHelper.tryReturnToLastPull(serverPlayer);
-            } else if (player.m_6144_()) {
-                ArcaReviveHelper.clearSelectedPos(stack);
-                serverPlayer.m_5661_(Component.m_237115_("message.goety_finesse.arca_point_cleared"), true);
-                ArcaReviveHelper.playFeedback(player);
             } else {
-                BlockPos target = event.getFace() == null ? event.getPos() : event.getPos().m_121945_(event.getFace());
+                BlockPos target = event.getPos();
                 ResourceLocation dimension = level.m_46472_().m_135782_();
                 ArcaReviveHelper.setSelectedPos(stack, target, dimension);
                 serverPlayer.m_5661_(Component.m_237110_("message.goety_finesse.arca_point_set",
