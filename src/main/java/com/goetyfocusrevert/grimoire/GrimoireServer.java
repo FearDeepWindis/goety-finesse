@@ -60,7 +60,8 @@ public final class GrimoireServer {
         for (EntityType<?> type : recordedTypes(player, kind)) {
             ResourceLocation key = ForgeRegistries.ENTITY_TYPES.getKey(type);
             String id = key == null ? "" : key.toString();
-            typeEntries.add(new GrimoireEntry(id, type.m_20676_().getString(), id));
+            String name = key == null ? type.m_20676_().getString() : GrimoireNames.typeName(type, key);
+            typeEntries.add(new GrimoireEntry(id, name, id));
         }
 
         List<LivingEntity> recorded = recordedEntities(player, kind);
@@ -70,7 +71,7 @@ public final class GrimoireServer {
             UUID uuid = entity.m_20148_();
             recordedIds.add(uuid);
             ResourceLocation key = ForgeRegistries.ENTITY_TYPES.getKey(entity.m_6095_());
-            entityEntries.add(new GrimoireEntry(uuid.toString(), entity.m_5446_().getString(),
+            entityEntries.add(new GrimoireEntry(uuid.toString(), GrimoireNames.entityName(entity, key),
                     key == null ? "" : key.toString()));
         }
 
@@ -88,7 +89,8 @@ public final class GrimoireServer {
         }
         found.sort(Comparator.comparingDouble(entity -> entity.m_20270_(player)));
         for (LivingEntity entity : found) {
-            nearby.add(new GrimoireEntry(entity.m_20148_().toString(), entity.m_5446_().getString(),
+            ResourceLocation key = ForgeRegistries.ENTITY_TYPES.getKey(entity.m_6095_());
+            nearby.add(new GrimoireEntry(entity.m_20148_().toString(), GrimoireNames.entityName(entity, key),
                     String.format(Locale.ROOT, "%.1f", entity.m_20270_(player))));
         }
 
