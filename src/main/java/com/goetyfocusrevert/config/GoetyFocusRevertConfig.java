@@ -24,6 +24,7 @@ public final class GoetyFocusRevertConfig {
     public static final ForgeConfigSpec.IntValue VOODOO_INVULNERABILITY_TICKS;
     public static final ForgeConfigSpec.IntValue BLACK_BEAST_FIRST_STRENGTH_DAY;
     public static final ForgeConfigSpec.IntValue BLACK_BEAST_SECOND_STRENGTH_DAY;
+    public static final ForgeConfigSpec.IntValue DROWNED_STEAM_ROUND_INTERVAL_TICKS;
 
     static {
         ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
@@ -96,6 +97,13 @@ public final class GoetyFocusRevertConfig {
                 .comment("In-game days before a Black Beast gains the second (stronger) tier of its day buffs.",
                         "Default 30 days. Uses Goety's blackBeastDayTimeBase setting (life age, or world day time).")
                 .defineInRange("secondStrengthDay", 30, 0, 50000);
+        builder.pop();
+        builder.push("drownedNecromancer");
+        DROWNED_STEAM_ROUND_INTERVAL_TICKS = builder
+                .comment("Ticks between each 5-shot volley of the Drowned Necromancer's Steam Rapid Fire.",
+                        "Goety default is 18 ticks; the five shots themselves take 10 ticks, so 12 leaves a 2-tick gap.",
+                        "Range 2..18; values below 10 make the next volley start before the previous five shots finish.")
+                .defineInRange("steamRoundIntervalTicks", 12, 2, 18);
         builder.pop();
         SPEC = builder.build();
     }

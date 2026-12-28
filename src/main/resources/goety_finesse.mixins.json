@@ -50,7 +50,9 @@
     "ExpertNetherRitualTypeMixin",
     "AbstractNecromancerMoveToSummonGoalMixin",
     "AbstractNecromancerSummoningSpellGoalMixin",
-    "BlackBeastMixin"
+    "BlackBeastMixin",
+    "DrownedNecromancerTridentStormGoalMixin",
+    "DrownedNecromancerRapidShotGoalMixin"
   ],
   "client": [
     "FocusRadialMenuScreenMixin"
