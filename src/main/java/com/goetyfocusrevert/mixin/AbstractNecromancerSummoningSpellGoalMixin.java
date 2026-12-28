@@ -2,6 +2,7 @@ package com.goetyfocusrevert.mixin;
 
 import com.goetyfocusrevert.config.GoetyFocusRevertConfig;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -44,8 +45,8 @@ public abstract class AbstractNecromancerSummoningSpellGoalMixin {
             method = "m_8036_",
             at = @At(
                     value = "INVOKE",
-                    target = "Lnet/minecraft/world/entity/Entity;m_20270_(Lnet/minecraft/world/entity/Entity;)F"))
-    private float goetyfinesse$restoreSummonRange(Entity receiver, Entity other) {
+                    target = "Lnet/minecraft/world/entity/LivingEntity;m_20270_(Lnet/minecraft/world/entity/Entity;)F"))
+    private float goetyfinesse$restoreSummonRange(LivingEntity receiver, Entity other) {
         if (GoetyFocusRevertConfig.NECROMANCER_RESTORE_VANILLA_RANGE.get()) {
             return receiver.m_20270_(other);
         }
