@@ -38,6 +38,6 @@ public class GoetyFocusRevert {
 
     private void commonSetup(final FMLCommonSetupEvent event) {
         event.enqueueWork(ModNetwork::init);
-        LOGGER.info("[{}] setup done: 52 base mixins loaded (51 common + 1 client) + 5 optional Goety Ominous piglin mixins when goetyominous is present; all switchable behaviour is controlled by config/goety_finesse-common.toml (defaults: focus revert ON, alerts ON, pendant/arca/voodoo features ON, soul candle growth OFF = original candle, ritual adjustments ON, grimoire screen ON, necromancer 12-block range restored to Goety original, Black Beast original 50/100-day thresholds and sunlight rule, Drowned Necromancer tweaks ON, Warlock buff-skip ON)", MODID);
+        LOGGER.info("[{}] setup done: 52 base mixins loaded (51 common + 1 client) + 5 optional Goety Ominous piglin mixins when goetyominous is present; all switchable behaviour is controlled by config/goety_finesse-common.toml (defaults: every feature of this mod is ON (focus revert, alerts, pendant/arca/voodoo, soul candle growth, ritual adjustments, grimoire screen, no 12-block necromancer summon limit, Black Beast custom 15/30-day thresholds with no sunlight suppression, Drowned Necromancer tweaks, Warlock buff-skip); each feature can be reverted to Goety original via its config option)", MODID);
     }
 }

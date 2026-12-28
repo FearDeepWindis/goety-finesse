@@ -205,8 +205,9 @@ public final class GoetyFocusRevertConfig {
         builder.push("soulCandle");
         SOUL_CANDLE_ENABLE_GROWTH = builder
                 .comment("Enable this mod's Soul Candlestick growth (1.5x per 5s active supply, capped at 16).",
-                        "Default false restores Goety's original constant 1 soul/tick candle behaviour.")
-                .define("enableGrowth", false);
+                        "Default true keeps this mod's growth feature enabled; set false to restore Goety's",
+                        "original constant 1 soul/tick candle behaviour.")
+                .define("enableGrowth", true);
         builder.pop();
 
         builder.push("rituals");
@@ -244,16 +245,19 @@ public final class GoetyFocusRevertConfig {
         builder.push("necromancer");
         NECROMANCER_RESTORE_VANILLA_RANGE = builder
                 .comment("Use Goety's original 12-block summon range gate for Necromancer summon spells.",
-                        "Default true matches original Goety 2.5.62.2 behaviour. Set false to remove the distance limit.")
-                .define("restoreVanillaSummonRange", true);
+                        "Default false keeps this mod's feature (no 12-block summon distance limit).",
+                        "Set true to restore Goety's original 12-block range gate. The walk-closer goal",
+                        "already matches Goety's original behaviour and is not changed by this option.")
+                .define("restoreVanillaSummonRange", false);
         builder.pop();
 
         builder.push("blackBeast");
         BLACK_BEAST_RESTORE_VANILLA = builder
                 .comment("Use Goety's original Black Beast day-strength behaviour (50/100 days and suppressed in clear sunlight).",
-                        "Default true restores original Goety behaviour. Set false to use this mod's custom day thresholds below",
-                        "and to remove the sunlight suppression.")
-                .define("restoreVanilla", true);
+                        "Default false keeps this mod's feature (custom day thresholds below and no sunlight suppression).",
+                        "Set true to restore Goety's original 50/100-day thresholds and clear-sunlight suppression;",
+                        "firstStrengthDay/secondStrengthDay then have no effect.")
+                .define("restoreVanilla", false);
         BLACK_BEAST_FIRST_STRENGTH_DAY = builder
                 .comment("In-game days before a Black Beast gains the first tier of its day buffs (only when restoreVanilla is false).",
                         "Default 15 days. Uses Goety's blackBeastDayTimeBase setting (life age, or world day time).",
