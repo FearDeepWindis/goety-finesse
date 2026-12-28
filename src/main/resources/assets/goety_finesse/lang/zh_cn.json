@@ -39,7 +39,7 @@
   "gui.goety_finesse.grimoire.empty_nearby": "附近 8 格内无生物",
   "gui.goety_finesse.grimoire.empty_candidates": "没有可添加的选项",
   "gui.goety_finesse.grimoire.refresh": "刷新",
-  "gui.goety_finesse.grimoire.nearby": "附近 8 格",
+  "gui.goety_finesse.grimoire.nearby": "附近生物",
   "gui.goety_finesse.grimoire.add_species": "添加物种",
   "gui.goety_finesse.grimoire.distance": "%s 格"
 }

@@ -34,14 +34,26 @@ public class GrimoireScreen extends Screen {
     private static final int BOOK_H = 180;
     private static final int ROWS = 8;
     private static final int ROW_H = 12;
+    private static final int LEFT_CENTER = 70;
+    private static final int RIGHT_CENTER = 195;
+    private static final int LEFT_PAGE_X = 12;
+    private static final int LEFT_PAGE_W = 116;
+    private static final int TAB_Y = 20;
+    private static final int TAB_W = LEFT_PAGE_W / 2;
     private static final int LEFT_LIST_Y = 38;
     private static final int LEFT_TEXT_X = 12;
-    private static final int LEFT_TEXT_W = 80;
+    private static final int LEFT_TEXT_W = 88;
     private static final int LEFT_REMOVE_X = 96;
     private static final int RIGHT_TEXT_X = 144;
     private static final int RIGHT_TEXT_W = 84;
     private static final int RIGHT_ADD_X = 232;
-    private static final int REFRESH_X = RIGHT_ADD_X - 2;
+    private static final int REFRESH_X = 228;
+    private static final int REFRESH_W = 22;
+    private static final int PAGING_Y = 145;
+    private static final int PAGING_ARROW_OFFSET = 34;
+    private static final int CLOSE_X = 8;
+    private static final int CLOSE_Y = 5;
+    private static final int CLOSE_W = 14;
 
     private final GrimoireKind kind;
     private final List<GrimoireEntry> allTypes = new ArrayList<>();
@@ -95,7 +107,7 @@ public class GrimoireScreen extends Screen {
     protected void m_7856_() {
         this.bookX = (this.f_96543_ - BOOK_W) / 2;
         this.bookY = (this.f_96544_ - BOOK_H) / 2;
-        this.searchBox = new EditBox(this.f_96547_, this.bookX + RIGHT_TEXT_X, this.bookY + 25, 104, 10,
+        this.searchBox = new EditBox(this.f_96547_, this.bookX + RIGHT_TEXT_X, this.bookY + 24, 100, 10,
                 Component.m_237115_("gui.goety_finesse.grimoire.search"));
         this.searchBox.m_94199_(40);
         this.searchBox.m_94167_(Component.m_237115_("gui.goety_finesse.grimoire.search").getString());
@@ -135,7 +147,10 @@ public class GrimoireScreen extends Screen {
         Font font = this.f_96547_;
         graphics.m_280218_(TEXTURE, bx, by, 0, 0, BOOK_W, BOOK_H);
 
-        drawCentered(graphics, Component.m_237115_(this.kind.itemLangKey()), bx + 64, by + 12, 0x3A2414);
+        drawText(graphics, Component.m_237115_(this.kind.itemLangKey()),
+                bx + LEFT_CENTER - this.f_96547_.m_92852_(Component.m_237115_(this.kind.itemLangKey())) / 2,
+                by + 8, 0x2A1A0E);
+        drawCloseButton(graphics, mouseX, mouseY);
         drawTab(graphics, 0, mouseX, mouseY);
         drawTab(graphics, 1, mouseX, mouseY);
         drawRecordedList(graphics, mouseX, mouseY);
@@ -143,10 +158,21 @@ public class GrimoireScreen extends Screen {
         super.m_88315_(graphics, mouseX, mouseY, partialTick);
     }
 
+    private void drawCloseButton(GuiGraphics graphics, int mouseX, int mouseY) {
+        int x = this.bookX + CLOSE_X;
+        int y = this.bookY + CLOSE_Y;
+        boolean hover = inRect(mouseX, mouseY, x, y, CLOSE_W, CLOSE_W);
+        if (hover) {
+            graphics.m_280509_(x, y, x + CLOSE_W, y + CLOSE_W, 0x44AA2222);
+        }
+        drawCentered(graphics, Component.m_237113_("×"), x + CLOSE_W / 2, y + 3,
+                hover ? 0xAA2222 : 0x4A2E18);
+    }
+
     private void drawTab(GuiGraphics graphics, int id, int mouseX, int mouseY) {
-        int x = this.bookX + LEFT_TEXT_X + id * 48;
-        int y = this.bookY + 22;
-        int w = 44;
+        int x = this.bookX + LEFT_PAGE_X + id * TAB_W;
+        int y = this.bookY + TAB_Y;
+        int w = TAB_W;
         boolean active = this.tab == id;
         if (active) {
             graphics.m_280509_(x, y, x + w, y + 12, 0x33C9A86A);
@@ -157,7 +183,7 @@ public class GrimoireScreen extends Screen {
                 ? "gui.goety_finesse.grimoire.tab.individuals"
                 : "gui.goety_finesse.grimoire.tab.species";
         drawCentered(graphics, Component.m_237115_(key), x + w / 2, y + 2,
-                active ? 0x2E1A0C : 0x6B5538);
+                active ? 0x2A1A0E : 0x6B5538);
     }
 
     private void drawRecordedList(GuiGraphics graphics, int mouseX, int mouseY) {
@@ -167,7 +193,7 @@ public class GrimoireScreen extends Screen {
         int y0 = this.bookY + LEFT_LIST_Y;
         if (list.isEmpty()) {
             drawCentered(graphics, Component.m_237115_("gui.goety_finesse.grimoire.empty"),
-                    this.bookX + 64, y0 + 14, 0x7A6344);
+                    this.bookX + LEFT_CENTER, y0 + 14, 0x6B5538);
         } else {
             int start = this.leftPage * ROWS;
             for (int row = 0; row < ROWS; row++) {
@@ -180,18 +206,18 @@ public class GrimoireScreen extends Screen {
                 if (inRect(mouseX, mouseY, x - 1, y, LEFT_REMOVE_X + 16, ROW_H - 1)) {
                     graphics.m_280509_(x - 1, y, x + LEFT_REMOVE_X + 16, y + ROW_H - 1, 0x22FFFFFF);
                 }
-                graphics.m_280488_(font, truncate(entry.name, LEFT_TEXT_W), x, y + 2, 0x33261A);
+                drawText(graphics, truncate(entry.name, LEFT_TEXT_W), x, y + 2, 0x2A1A0E);
                 boolean hoverRemove = inRect(mouseX, mouseY, x + LEFT_REMOVE_X, y, 14, ROW_H - 1);
                 if (hoverRemove) {
                     graphics.m_280509_(x + LEFT_REMOVE_X, y, x + LEFT_REMOVE_X + 14, y + ROW_H - 1, 0x44AA2222);
                 }
-                graphics.m_280653_(font, Component.m_237113_("×"),
-                        x + LEFT_REMOVE_X + 7, y + 1, hoverRemove ? 0xAA2222 : 0x885544);
+                drawCentered(graphics, Component.m_237113_("×"),
+                        x + LEFT_REMOVE_X + 7, y + 2, hoverRemove ? 0xAA2222 : 0x7A5A3A);
             }
         }
         int pages = Math.max(1, (list.size() + ROWS - 1) / ROWS);
-        drawPaging(graphics, this.bookX + 64, this.leftPage, pages, mouseX, mouseY,
-                this.bookX + 34, this.bookX + 94, this.bookY + 152);
+        drawPaging(graphics, this.bookX + LEFT_CENTER, this.leftPage, pages, mouseX, mouseY,
+                this.bookY + PAGING_Y);
     }
 
     private void drawRightPanel(GuiGraphics graphics, int mouseX, int mouseY, Font font) {
@@ -200,23 +226,23 @@ public class GrimoireScreen extends Screen {
         String headingKey = this.tab == 0
                 ? "gui.goety_finesse.grimoire.nearby"
                 : "gui.goety_finesse.grimoire.add_species";
-        graphics.m_280488_(font, Component.m_237115_(headingKey).getString(), bx + RIGHT_TEXT_X, by + 13, 0x3A2414);
+        drawCentered(graphics, Component.m_237115_(headingKey), bx + RIGHT_CENTER, by + 8, 0x2A1A0E);
         if (this.tab == 0) {
-            boolean hoverRefresh = inRect(mouseX, mouseY, bx + REFRESH_X, by + 10, 20, 13);
+            boolean hoverRefresh = inRect(mouseX, mouseY, bx + REFRESH_X, by + 5, REFRESH_W, 13);
             if (hoverRefresh) {
-                graphics.m_280509_(bx + REFRESH_X, by + 10, bx + REFRESH_X + 20, by + 23, 0x33C9A86A);
+                graphics.m_280509_(bx + REFRESH_X, by + 5, bx + REFRESH_X + REFRESH_W, by + 18, 0x33C9A86A);
             }
-            graphics.m_280488_(font, Component.m_237115_("gui.goety_finesse.grimoire.refresh").getString(),
-                    bx + REFRESH_X + 1, by + 13, hoverRefresh ? 0x2E1A0C : 0x6B5538);
+            drawCentered(graphics, Component.m_237115_("gui.goety_finesse.grimoire.refresh"),
+                    bx + REFRESH_X + REFRESH_W / 2, by + 8, hoverRefresh ? 0x2A1A0E : 0x6B5538);
         }
 
         List<GrimoireEntry> list = rightCandidates();
-        int y0 = by + (this.tab == 1 ? 38 : 26);
+        int y0 = by + LEFT_LIST_Y;
         if (list.isEmpty()) {
             String emptyKey = this.tab == 0
                     ? "gui.goety_finesse.grimoire.empty_nearby"
                     : "gui.goety_finesse.grimoire.empty_candidates";
-            drawCentered(graphics, Component.m_237115_(emptyKey), bx + 194, y0 + 14, 0x7A6344);
+            drawCentered(graphics, Component.m_237115_(emptyKey), bx + RIGHT_CENTER, y0 + 14, 0x6B5538);
         } else {
             int start = this.rightPage * ROWS;
             for (int row = 0; row < ROWS; row++) {
@@ -235,35 +261,36 @@ public class GrimoireScreen extends Screen {
                     text = entry.name + " (" + Component.m_237110_(
                             "gui.goety_finesse.grimoire.distance", entry.detail).getString() + ")";
                 }
-                graphics.m_280488_(font, truncate(text, RIGHT_TEXT_W), bx + RIGHT_TEXT_X, y + 2, 0x33261A);
+                drawText(graphics, truncate(text, RIGHT_TEXT_W), bx + RIGHT_TEXT_X, y + 2, 0x2A1A0E);
                 boolean hoverAdd = inRect(mouseX, mouseY, bx + RIGHT_ADD_X, y, 14, ROW_H - 1);
                 if (hoverAdd) {
                     graphics.m_280509_(bx + RIGHT_ADD_X, y, bx + RIGHT_ADD_X + 14, y + ROW_H - 1, 0x4422AA44);
                 }
-                graphics.m_280653_(font, Component.m_237113_("+"),
-                        bx + RIGHT_ADD_X + 7, y + 1, hoverAdd ? 0x228822 : 0x445533);
+                drawCentered(graphics, Component.m_237113_("+"),
+                        bx + RIGHT_ADD_X + 7, y + 2, hoverAdd ? 0x228822 : 0x5A4A22);
             }
         }
         int pages = Math.max(1, (list.size() + ROWS - 1) / ROWS);
-        drawPaging(graphics, bx + 194, this.rightPage, pages, mouseX, mouseY,
-                bx + 158, bx + 218, by + 152);
+        drawPaging(graphics, bx + RIGHT_CENTER, this.rightPage, pages, mouseX, mouseY,
+                by + PAGING_Y);
     }
 
     private void drawPaging(GuiGraphics graphics, int centerX, int page, int pages,
-                            int mouseX, int mouseY, int prevX, int nextX, int y) {
-        Font font = this.f_96547_;
-        boolean hoverPrev = inRect(mouseX, mouseY, prevX, y, 14, 13);
-        boolean hoverNext = inRect(mouseX, mouseY, nextX, y, 14, 13);
+                            int mouseX, int mouseY, int y) {
+        int prevX = centerX - PAGING_ARROW_OFFSET - 7;
+        int nextX = centerX + PAGING_ARROW_OFFSET - 7;
+        boolean hoverPrev = inRect(mouseX, mouseY, prevX, y, 14, 12);
+        boolean hoverNext = inRect(mouseX, mouseY, nextX, y, 14, 12);
         if (hoverPrev && page > 0) {
-            graphics.m_280509_(prevX, y, prevX + 14, y + 13, 0x33C9A86A);
+            graphics.m_280509_(prevX, y, prevX + 14, y + 12, 0x33C9A86A);
         }
         if (hoverNext && page + 1 < pages) {
-            graphics.m_280509_(nextX, y, nextX + 14, y + 13, 0x33C9A86A);
+            graphics.m_280509_(nextX, y, nextX + 14, y + 12, 0x33C9A86A);
         }
-        graphics.m_280653_(font, Component.m_237113_("<"), prevX + 6, y + 2,
-                page > 0 ? 0x3A2414 : 0xBBAA88);
-        graphics.m_280653_(font, Component.m_237113_(">"), nextX + 6, y + 2,
-                page + 1 < pages ? 0x3A2414 : 0xBBAA88);
+        drawCentered(graphics, Component.m_237113_("<"), prevX + 7, y + 2,
+                page > 0 ? 0x2A1A0E : 0xB9A98A);
+        drawCentered(graphics, Component.m_237113_(">"), nextX + 7, y + 2,
+                page + 1 < pages ? 0x2A1A0E : 0xB9A98A);
         Component pageText = Component.m_237113_((page + 1) + "/" + pages);
         drawCentered(graphics, pageText, centerX, y + 2, 0x6B5538);
     }
@@ -311,11 +338,15 @@ public class GrimoireScreen extends Screen {
         int bx = this.bookX;
         int by = this.bookY;
 
-        if (inRect(mx, my, bx + 12, by + 22, 44, 12)) {
+        if (inRect(mx, my, bx + CLOSE_X, by + CLOSE_Y, CLOSE_W, CLOSE_W)) {
+            this.m_7379_();
+            return true;
+        }
+        if (inRect(mx, my, bx + LEFT_PAGE_X, by + TAB_Y, TAB_W, 12)) {
             setTab(0);
             return true;
         }
-        if (inRect(mx, my, bx + 60, by + 22, 44, 12)) {
+        if (inRect(mx, my, bx + LEFT_PAGE_X + TAB_W, by + TAB_Y, TAB_W, 12)) {
             setTab(1);
             return true;
         }
@@ -337,7 +368,7 @@ public class GrimoireScreen extends Screen {
 
         List<GrimoireEntry> candidates = rightCandidates();
         int rightStart = this.rightPage * ROWS;
-        int rightY0 = by + (this.tab == 1 ? 38 : 26);
+        int rightY0 = by + LEFT_LIST_Y;
         for (int row = 0; row < ROWS; row++) {
             int index = rightStart + row;
             if (index >= candidates.size()) {
@@ -351,26 +382,30 @@ public class GrimoireScreen extends Screen {
             }
         }
 
-        if (this.tab == 0 && inRect(mx, my, bx + REFRESH_X, by + 10, 20, 13)) {
+        if (this.tab == 0 && inRect(mx, my, bx + REFRESH_X, by + 5, REFRESH_W, 13)) {
             sendAction(GrimoireServer.REFRESH, "");
             return true;
         }
 
         int leftPages = Math.max(1, (recorded.size() + ROWS - 1) / ROWS);
-        if (inRect(mx, my, bx + 34, by + 152, 14, 13) && this.leftPage > 0) {
+        if (inRect(mx, my, bx + LEFT_CENTER - PAGING_ARROW_OFFSET - 7, by + PAGING_Y, 14, 12)
+                && this.leftPage > 0) {
             this.leftPage--;
             return true;
         }
-        if (inRect(mx, my, bx + 94, by + 152, 14, 13) && this.leftPage + 1 < leftPages) {
+        if (inRect(mx, my, bx + LEFT_CENTER + PAGING_ARROW_OFFSET - 7, by + PAGING_Y, 14, 12)
+                && this.leftPage + 1 < leftPages) {
             this.leftPage++;
             return true;
         }
         int rightPages = Math.max(1, (candidates.size() + ROWS - 1) / ROWS);
-        if (inRect(mx, my, bx + 158, by + 152, 14, 13) && this.rightPage > 0) {
+        if (inRect(mx, my, bx + RIGHT_CENTER - PAGING_ARROW_OFFSET - 7, by + PAGING_Y, 14, 12)
+                && this.rightPage > 0) {
             this.rightPage--;
             return true;
         }
-        if (inRect(mx, my, bx + 218, by + 152, 14, 13) && this.rightPage + 1 < rightPages) {
+        if (inRect(mx, my, bx + RIGHT_CENTER + PAGING_ARROW_OFFSET - 7, by + PAGING_Y, 14, 12)
+                && this.rightPage + 1 < rightPages) {
             this.rightPage++;
             return true;
         }
@@ -429,8 +464,16 @@ public class GrimoireScreen extends Screen {
         return this.f_96547_.m_92837_(text, maxWidth, false);
     }
 
+    private void drawText(GuiGraphics graphics, String text, int x, int y, int color) {
+        graphics.m_280056_(this.f_96547_, text, x, y, color, false);
+    }
+
+    private void drawText(GuiGraphics graphics, Component text, int x, int y, int color) {
+        graphics.m_280614_(this.f_96547_, text, x, y, color, false);
+    }
+
     private void drawCentered(GuiGraphics graphics, Component text, int centerX, int y, int color) {
-        graphics.m_280653_(this.f_96547_, text, centerX - this.f_96547_.m_92852_(text) / 2, y, color);
+        drawText(graphics, text, centerX - this.f_96547_.m_92852_(text) / 2, y, color);
     }
 
     private static boolean inRect(int mouseX, int mouseY, int x, int y, int width, int height) {
