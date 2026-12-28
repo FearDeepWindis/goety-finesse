@@ -22,6 +22,8 @@ public final class GoetyFocusRevertConfig {
     public static final ForgeConfigSpec.IntValue PENDANT_LICH_EXTRA_HEAL_SOUL_COST;
     public static final ForgeConfigSpec.IntValue VOODOO_COOLDOWN_TICKS;
     public static final ForgeConfigSpec.IntValue VOODOO_INVULNERABILITY_TICKS;
+    public static final ForgeConfigSpec.IntValue BLACK_BEAST_FIRST_STRENGTH_DAY;
+    public static final ForgeConfigSpec.IntValue BLACK_BEAST_SECOND_STRENGTH_DAY;
 
     static {
         ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
@@ -84,7 +86,27 @@ public final class GoetyFocusRevertConfig {
                         "20 ticks = 1 second, using the same ServerPlayer protection as re-joining the game.")
                 .defineInRange("swapInvulnerabilityTicks", 20, 0, 1200);
         builder.pop();
+        builder.push("blackBeast");
+        BLACK_BEAST_FIRST_STRENGTH_DAY = builder
+                .comment("In-game days before a Black Beast gains the first tier of its day buffs.",
+                        "Default 15 days. Uses Goety's blackBeastDayTimeBase setting (life age, or world day time).",
+                        "During sunlight the buff now no longer requires shade/rain (the sunlight restriction is removed).")
+                .defineInRange("firstStrengthDay", 15, 0, 50000);
+        BLACK_BEAST_SECOND_STRENGTH_DAY = builder
+                .comment("In-game days before a Black Beast gains the second (stronger) tier of its day buffs.",
+                        "Default 30 days. Uses Goety's blackBeastDayTimeBase setting (life age, or world day time).")
+                .defineInRange("secondStrengthDay", 30, 0, 50000);
+        builder.pop();
         SPEC = builder.build();
+    }
+
+    /**
+     * Converts a configured day value to ticks, clamped to the int range.
+     */
+    public static int blackBeastDayTicks(int days) {
+        int clamped = Math.max(0, days);
+        long ticks = (long) clamped * 24000L;
+        return (int) Math.min(Integer.MAX_VALUE, ticks);
     }
 
     private GoetyFocusRevertConfig() {

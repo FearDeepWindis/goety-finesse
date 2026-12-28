@@ -47,7 +47,10 @@
     "NecroBrazierBlockEntityMixin",
     "EndRitualTypeMixin",
     "AdeptNetherRitualTypeMixin",
-    "ExpertNetherRitualTypeMixin"
+    "ExpertNetherRitualTypeMixin",
+    "AbstractNecromancerMoveToSummonGoalMixin",
+    "AbstractNecromancerSummoningSpellGoalMixin",
+    "BlackBeastMixin"
   ],
   "client": [
     "FocusRadialMenuScreenMixin"
