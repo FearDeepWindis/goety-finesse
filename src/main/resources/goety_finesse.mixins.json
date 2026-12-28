@@ -44,7 +44,10 @@
     "MobCraftingGoalMixin",
     "SoulCandlestickBlockEntityMixin",
     "BrewCauldronBlockEntityMixin",
-    "NecroBrazierBlockEntityMixin"
+    "NecroBrazierBlockEntityMixin",
+    "EndRitualTypeMixin",
+    "AdeptNetherRitualTypeMixin",
+    "ExpertNetherRitualTypeMixin"
   ],
   "client": [
     "FocusRadialMenuScreenMixin"
