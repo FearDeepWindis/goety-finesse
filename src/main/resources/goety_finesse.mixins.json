@@ -48,11 +48,12 @@
     "EndRitualTypeMixin",
     "AdeptNetherRitualTypeMixin",
     "ExpertNetherRitualTypeMixin",
-    "AbstractNecromancerMoveToSummonGoalMixin",
     "AbstractNecromancerSummoningSpellGoalMixin",
     "BlackBeastMixin",
     "DrownedNecromancerTridentStormGoalMixin",
-    "DrownedNecromancerRapidShotGoalMixin"
+    "DrownedNecromancerRapidShotGoalMixin",
+    "WarlockServantBuffMixin",
+    "WarlockBuffMixin"
   ],
   "client": [
     "FocusRadialMenuScreenMixin"
