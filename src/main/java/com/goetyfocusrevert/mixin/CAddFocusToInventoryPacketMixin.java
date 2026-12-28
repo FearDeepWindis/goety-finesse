@@ -4,6 +4,7 @@ import com.Polarice3.Goety.common.items.handler.SoulUsingItemHandler;
 import com.Polarice3.Goety.common.network.client.focus.CAddFocusToInventoryPacket;
 import com.Polarice3.Goety.init.ModSounds;
 import com.Polarice3.Goety.utils.WandUtil;
+import com.goetyfocusrevert.config.GoetyFocusRevertConfig;
 import com.goetyfocusrevert.util.EdenStaffCompat;
 import com.goetyfocusrevert.util.WandFinder;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
@@ -29,6 +30,9 @@ public abstract class CAddFocusToInventoryPacketMixin {
     private static void goetyfocusrevert$legacyConsume(CAddFocusToInventoryPacket packet,
                                                       Supplier<NetworkEvent.Context> ctx,
                                                       CallbackInfo ci) {
+        if (GoetyFocusRevertConfig.FOCUS_RESTORE_VANILLA.get()) {
+            return;
+        }
         ci.cancel();
         ctx.get().enqueueWork(() -> {
             Player player = ctx.get().getSender();

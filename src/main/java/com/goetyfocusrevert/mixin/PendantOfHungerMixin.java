@@ -3,6 +3,7 @@ package com.goetyfocusrevert.mixin;
 import com.Polarice3.Goety.common.items.ModItems;
 import com.Polarice3.Goety.common.items.curios.PendantOfHungerItem;
 import com.Polarice3.Goety.utils.CuriosFinder;
+import com.goetyfocusrevert.config.GoetyFocusRevertConfig;
 import com.goetyfocusrevert.util.PendantOfHungerHelper;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
@@ -27,6 +28,9 @@ public abstract class PendantOfHungerMixin {
     @Inject(method = "m_6883_", at = @At("HEAD"), cancellable = true)
     private void goetyfocusrevert$tick(ItemStack stack, Level level, Entity entity, int slot, boolean selected,
                                        CallbackInfo ci) {
+        if (!GoetyFocusRevertConfig.PENDANT_ENABLED.get()) {
+            return;
+        }
         // 旧的腐肉吸收/吞食逻辑全部取消，改由本模组处理。
         ci.cancel();
         if (level.f_46443_) {
@@ -46,21 +50,33 @@ public abstract class PendantOfHungerMixin {
     @Inject(method = "m_7373_", at = @At("TAIL"))
     private void goetyfocusrevert$tooltip(ItemStack stack, Level level, List<Component> tooltip, TooltipFlag flag,
                                           CallbackInfo ci) {
+        if (!GoetyFocusRevertConfig.PENDANT_ENABLED.get()) {
+            return;
+        }
         PendantOfHungerHelper.appendTooltip(stack, level, tooltip);
     }
 
     @Inject(method = "m_142522_", at = @At("HEAD"), cancellable = true)
     private void goetyfocusrevert$barVisible(ItemStack stack, CallbackInfoReturnable<Boolean> cir) {
+        if (!GoetyFocusRevertConfig.PENDANT_ENABLED.get()) {
+            return;
+        }
         cir.setReturnValue(PendantOfHungerHelper.isBarVisible(stack));
     }
 
     @Inject(method = "m_142158_", at = @At("HEAD"), cancellable = true)
     private void goetyfocusrevert$barWidth(ItemStack stack, CallbackInfoReturnable<Integer> cir) {
+        if (!GoetyFocusRevertConfig.PENDANT_ENABLED.get()) {
+            return;
+        }
         cir.setReturnValue(PendantOfHungerHelper.getBarWidth(stack));
     }
 
     @Inject(method = "m_142159_", at = @At("HEAD"), cancellable = true)
     private void goetyfocusrevert$barColor(ItemStack stack, CallbackInfoReturnable<Integer> cir) {
+        if (!GoetyFocusRevertConfig.PENDANT_ENABLED.get()) {
+            return;
+        }
         cir.setReturnValue(PendantOfHungerHelper.getBarColor(stack));
     }
 }

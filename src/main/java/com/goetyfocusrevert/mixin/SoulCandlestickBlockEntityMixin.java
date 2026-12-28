@@ -2,6 +2,7 @@ package com.goetyfocusrevert.mixin;
 
 import com.Polarice3.Goety.api.blocks.entities.ISoulCandle;
 import com.Polarice3.Goety.common.blocks.entities.CursedCageBlockEntity;
+import com.goetyfocusrevert.config.GoetyFocusRevertConfig;
 import com.goetyfocusrevert.util.SoulCandleGrowth;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -27,6 +28,9 @@ public abstract class SoulCandlestickBlockEntityMixin {
             )
     )
     private int goetyfocusrevert$inclusiveSouls(CursedCageBlockEntity cage) {
+        if (!GoetyFocusRevertConfig.SOUL_CANDLE_ENABLE_GROWTH.get()) {
+            return cage.getSouls();
+        }
         return cage.getSouls() + 1;
     }
 }

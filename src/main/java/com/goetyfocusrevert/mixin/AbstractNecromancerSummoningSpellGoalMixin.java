@@ -1,9 +1,12 @@
 package com.goetyfocusrevert.mixin;
 
+import com.goetyfocusrevert.config.GoetyFocusRevertConfig;
+import net.minecraft.world.entity.Entity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
@@ -29,8 +32,23 @@ public abstract class AbstractNecromancerSummoningSpellGoalMixin {
                     target = "Lcom/Polarice3/Goety/common/entities/neutral/AbstractNecromancer$SummoningSpellGoal;castSpell()V",
                     shift = At.Shift.AFTER))
     private void goetyfinesse$finishDrownedSummonImmediately(CallbackInfo ci) {
+        if (GoetyFocusRevertConfig.DROWNED_NECROMANCER_RESTORE_VANILLA.get()) {
+            return;
+        }
         if (DROWNED_SUMMON_SERVANT_SPELL.equals(this.getClass().getName())) {
             this.spellTime = 0;
         }
+    }
+
+    @Redirect(
+            method = "m_8036_",
+            at = @At(
+                    value = "INVOKE",
+                    target = "Lnet/minecraft/world/entity/Entity;m_20270_(Lnet/minecraft/world/entity/Entity;)F"))
+    private float goetyfinesse$restoreSummonRange(Entity receiver, Entity other) {
+        if (GoetyFocusRevertConfig.NECROMANCER_RESTORE_VANILLA_RANGE.get()) {
+            return receiver.m_20270_(other);
+        }
+        return 0.0F;
     }
 }

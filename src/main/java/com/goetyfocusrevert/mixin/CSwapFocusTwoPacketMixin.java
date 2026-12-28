@@ -4,6 +4,7 @@ import com.Polarice3.Goety.common.items.handler.SoulUsingItemHandler;
 import com.Polarice3.Goety.common.network.client.focus.CSwapFocusTwoPacket;
 import com.Polarice3.Goety.init.ModSounds;
 import com.goetyfocusrevert.GoetyFocusRevert;
+import com.goetyfocusrevert.config.GoetyFocusRevertConfig;
 import com.goetyfocusrevert.util.EdenStaffCompat;
 import com.goetyfocusrevert.util.WandFinder;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
@@ -27,6 +28,9 @@ public abstract class CSwapFocusTwoPacketMixin {
 
     @Inject(method = "swapFocus", at = @At("HEAD"), cancellable = true)
     private static void goetyfocusrevert$legacySwap(int swapSlot, Player player, CallbackInfo ci) {
+        if (GoetyFocusRevertConfig.FOCUS_RESTORE_VANILLA.get()) {
+            return;
+        }
         ci.cancel();
         if (player == null) {
             return;

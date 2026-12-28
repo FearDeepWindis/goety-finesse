@@ -1,6 +1,7 @@
 package com.goetyfocusrevert.mixin;
 
 import com.Polarice3.Goety.utils.FocusReservation;
+import com.goetyfocusrevert.config.GoetyFocusRevertConfig;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
@@ -18,6 +19,9 @@ public abstract class FocusReservationMixin {
 
     @Inject(method = "migrateLegacyFocus", at = @At("HEAD"), cancellable = true)
     private static void goetyfocusrevert$skipLegacyMigration(Player player, ItemStack wand, CallbackInfo ci) {
+        if (GoetyFocusRevertConfig.FOCUS_RESTORE_VANILLA.get()) {
+            return;
+        }
         ci.cancel();
     }
 }

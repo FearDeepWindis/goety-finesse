@@ -3,6 +3,7 @@ package com.goetyfocusrevert.util;
 import com.Polarice3.Goety.common.blocks.entities.ArcaBlockEntity;
 import com.Polarice3.Goety.common.items.ModItems;
 import com.goetyfocusrevert.GoetyFocusRevert;
+import com.goetyfocusrevert.config.GoetyFocusRevertConfig;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -47,6 +48,8 @@ public final class ArcaReviveHelper {
     private static final String TAG_LAST_Y = "GoetyFinesseLastArcaY";
     private static final String TAG_LAST_Z = "GoetyFinesseLastArcaZ";
     private static final String TAG_LAST_DIM = "GoetyFinesseLastArcaDim";
+    private static final String TAG_REVIVE_READY_AT = "GoetyFinesseArcaReviveReadyAt";
+    private static final String TAG_RETURN_READY_AT = "GoetyFinesseArcaReturnReadyAt";
 
     private static final ThreadLocal<Source> PENDING_SOURCE = new ThreadLocal<>();
     private static Method persistentDataMethod;
@@ -169,8 +172,18 @@ public final class ArcaReviveHelper {
         if (!(player instanceof ServerPlayer serverPlayer)) {
             return false;
         }
+        if (!GoetyFocusRevertConfig.ARCA_ENABLE_COMPASS_REVIVE.get()) {
+            return false;
+        }
         ItemStack compass = findCompassWithSelection(serverPlayer);
         if (compass.m_41619_()) {
+            return false;
+        }
+        long now = serverPlayer.m_9236_().m_46467_();
+        long readyAt = persistentLong(serverPlayer, TAG_REVIVE_READY_AT);
+        if (readyAt > now) {
+            long seconds = (readyAt - now + 19L) / 20L;
+            serverPlayer.m_5661_(Component.m_237110_("message.goety_finesse.arca_point_cooldown", seconds), true);
             return false;
         }
         BlockPos pos = getSelectedPos(compass);
@@ -185,6 +198,10 @@ public final class ArcaReviveHelper {
             return false;
         }
         teleport(serverPlayer, level, safe);
+        int cooldownTicks = GoetyFocusRevertConfig.ARCA_COMPASS_REVIVE_COOLDOWN_TICKS.get();
+        if (cooldownTicks > 0) {
+            setPersistentLong(serverPlayer, TAG_REVIVE_READY_AT, now + cooldownTicks);
+        }
         serverPlayer.m_5661_(Component.m_237115_("message.goety_finesse.arca_point_revived"), true);
         if (DEBUG) {
             LOGGER.info("[arcatest] compass revive at {} dim={} safePos=({},{},{})", pos, dimension,
@@ -208,6 +225,18 @@ public final class ArcaReviveHelper {
             LOGGER.warn("[{}] cannot access Forge persistent data: {}", GoetyFocusRevert.MODID, t.toString());
         }
         return null;
+    }
+
+    private static long persistentLong(Player player, String key) {
+        CompoundTag data = persistentData(player);
+        return data == null ? 0L : data.m_128454_(key);
+    }
+
+    private static void setPersistentLong(Player player, String key, long value) {
+        CompoundTag data = persistentData(player);
+        if (data != null) {
+            data.m_128356_(key, value);
+        }
     }
 
     public static void savePendingSource(Player player) {
@@ -245,6 +274,16 @@ public final class ArcaReviveHelper {
     }
 
     public static boolean tryReturnToLastPull(ServerPlayer player) {
+        if (!GoetyFocusRevertConfig.ARCA_ENABLE_RETURN_TO_LAST_PULL.get()) {
+            return false;
+        }
+        long now = player.m_9236_().m_46467_();
+        long readyAt = persistentLong(player, TAG_RETURN_READY_AT);
+        if (readyAt > now) {
+            long seconds = (readyAt - now + 19L) / 20L;
+            player.m_5661_(Component.m_237110_("message.goety_finesse.arca_return_cooldown", seconds), true);
+            return false;
+        }
         CompoundTag data = persistentData(player);
         if (data == null || !data.m_128441_(TAG_LAST_X) || !data.m_128441_(TAG_LAST_Y)
                 || !data.m_128441_(TAG_LAST_Z) || !data.m_128441_(TAG_LAST_DIM)) {
@@ -266,6 +305,10 @@ public final class ArcaReviveHelper {
             return false;
         }
         teleport(player, level, safe);
+        int cooldownTicks = GoetyFocusRevertConfig.ARCA_RETURN_COOLDOWN_TICKS.get();
+        if (cooldownTicks > 0) {
+            setPersistentLong(player, TAG_RETURN_READY_AT, now + cooldownTicks);
+        }
         player.m_5661_(Component.m_237115_("message.goety_finesse.arca_returned"), true);
         if (DEBUG) {
             LOGGER.info("[arcatest] returned to last Arca pull position {} dim={} safePos=({},{},{})", anchor, dimension,

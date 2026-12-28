@@ -3,6 +3,7 @@ package com.goetyfocusrevert.util;
 import com.Polarice3.Goety.api.blocks.entities.ISoulCandle;
 import com.goetyfocusrevert.capability.ISoulCandleGrowth;
 import com.goetyfocusrevert.capability.ModCapabilities;
+import com.goetyfocusrevert.config.GoetyFocusRevertConfig;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -49,6 +50,9 @@ public final class SoulCandleGrowth {
      * Amount used by the mixin override of ISoulCandle#soulDrainAmount.
      */
     public static int currentAmount(ISoulCandle candle) {
+        if (!GoetyFocusRevertConfig.SOUL_CANDLE_ENABLE_GROWTH.get()) {
+            return 1;
+        }
         ISoulCandleGrowth data = getData(candle);
         int amount = data == null ? 0 : data.getLastSuppliedAmount();
         return amount > 0 ? amount : 1;
@@ -59,6 +63,10 @@ public final class SoulCandleGrowth {
      * ISoulCandle#drainSouls(BlockPos) in the consumer loops.
      */
     public static void supply(ISoulCandle candle, Level level, BlockPos pos) {
+        if (!GoetyFocusRevertConfig.SOUL_CANDLE_ENABLE_GROWTH.get()) {
+            candle.drainSouls(pos);
+            return;
+        }
         ISoulCandleGrowth data = getData(candle);
         if (data == null || level == null) {
             candle.drainSouls(pos);

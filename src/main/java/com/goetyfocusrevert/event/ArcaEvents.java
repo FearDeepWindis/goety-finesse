@@ -1,6 +1,7 @@
 package com.goetyfocusrevert.event;
 
 import com.goetyfocusrevert.GoetyFocusRevert;
+import com.goetyfocusrevert.config.GoetyFocusRevertConfig;
 import com.goetyfocusrevert.util.ArcaReviveHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -33,6 +34,11 @@ public final class ArcaEvents {
         Player player = event.getEntity();
         ItemStack stack = event.getItemStack();
         if (!ArcaReviveHelper.isCompass(stack) || !isActiveHand(player, event.getHand())) {
+            return;
+        }
+        if (ArcaReviveHelper.isOwnArca(event.getLevel(), event.getPos(), player)
+                && !GoetyFocusRevertConfig.ARCA_ENABLE_RETURN_TO_LAST_PULL.get()) {
+            // Let Goety's original Arca interaction run when the return feature is disabled.
             return;
         }
         if (event.getSide() == LogicalSide.SERVER && player instanceof ServerPlayer serverPlayer) {

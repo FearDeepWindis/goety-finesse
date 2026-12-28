@@ -157,7 +157,9 @@ public final class VoodooDollHelper {
         }
         player.m_264318_(targetLevel, tx, ty, tz, Collections.emptySet(),
                 player.m_146908_(), player.m_146909_());
-        player.m_21153_(Math.max(1.0F, player.m_21223_()));
+        float swapHeal = (float) GoetyFocusRevertConfig.VOODOO_SWAP_HEAL_AMOUNT.get().doubleValue();
+        float restored = Math.max(Math.max(1.0F, swapHeal), player.m_21223_());
+        player.m_21153_(Math.min(player.m_21233_(), restored));
 
         consume.run();
 
@@ -177,6 +179,9 @@ public final class VoodooDollHelper {
      * Refreshes the HUD state for players holding a bound Taglock Kit.
      */
     public static void serverTick(ServerLevel level) {
+        if (!GoetyFocusRevertConfig.VOODOO_SHOW_HUD.get()) {
+            return;
+        }
         if (level.m_46467_() % HUD_REFRESH_INTERVAL != 0L) {
             return;
         }

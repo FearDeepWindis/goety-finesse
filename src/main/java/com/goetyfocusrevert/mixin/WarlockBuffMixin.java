@@ -1,6 +1,7 @@
 package com.goetyfocusrevert.mixin;
 
 import com.Polarice3.Goety.common.entities.hostile.cultists.Warlock;
+import com.goetyfocusrevert.config.GoetyFocusRevertConfig;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
@@ -21,6 +22,9 @@ public abstract class WarlockBuffMixin {
 
     @Inject(method = "m_6504_(Lnet/minecraft/world/entity/LivingEntity;F)V", at = @At("HEAD"), cancellable = true)
     private void goetyfinesse$skipRedundantBerserkFungus(LivingEntity target, float velocity, CallbackInfo ci) {
+        if (GoetyFocusRevertConfig.WARLOCK_RESTORE_VANILLA.get()) {
+            return;
+        }
         Raider self = (Raider) (Object) this;
         if (!(self.m_9236_() instanceof ServerLevel)) {
             return;

@@ -18,7 +18,8 @@ public abstract class PlayerEatMixin {
     @Inject(method = "m_36391_", at = @At("HEAD"), cancellable = true)
     private void goetyfocusrevert$eatWithPendant(boolean canAlwaysEat, CallbackInfoReturnable<Boolean> cir) {
         Player player = (Player) (Object) this;
-        if (PendantOfHungerHelper.isWearingPendant(player)
+        if (PendantOfHungerHelper.isEnabled()
+                && PendantOfHungerHelper.isWearingPendant(player)
                 && !PendantOfHungerHelper.isOnCooldown(player)) {
             cir.setReturnValue(true);
         }

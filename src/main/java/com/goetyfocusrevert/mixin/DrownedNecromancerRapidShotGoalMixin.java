@@ -17,6 +17,9 @@ public abstract class DrownedNecromancerRapidShotGoalMixin {
 
     @ModifyConstant(method = "m_8037_", constant = @Constant(intValue = 18))
     private int goetyfinesse$reduceVolleyInterval(int original) {
+        if (GoetyFocusRevertConfig.DROWNED_NECROMANCER_RESTORE_VANILLA.get()) {
+            return original;
+        }
         return GoetyFocusRevertConfig.DROWNED_STEAM_ROUND_INTERVAL_TICKS.get();
     }
 }

@@ -1,6 +1,7 @@
 package com.goetyfocusrevert.grimoire;
 
 import com.goetyfocusrevert.GoetyFocusRevert;
+import com.goetyfocusrevert.config.GoetyFocusRevertConfig;
 import com.goetyfocusrevert.network.ModNetwork;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
@@ -32,6 +33,9 @@ public final class GrimoireEvents {
             return;
         }
         Player player = (Player) event.getEntity();
+        if (!GoetyFocusRevertConfig.GRIMOIRE_ENABLE_SCREEN.get()) {
+            return;
+        }
         // Right-clicking a living entity goes through the book's original entity
         // interaction (add/remove). Do not open the management screen in that case.
         if (isLookingAtLivingEntity(player)) {

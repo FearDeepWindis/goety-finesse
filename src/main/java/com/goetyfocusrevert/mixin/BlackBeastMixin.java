@@ -1,6 +1,8 @@
 package com.goetyfocusrevert.mixin;
 
 import com.Polarice3.Goety.common.entities.ally.BlackBeast;
+import com.Polarice3.Goety.utils.MathHelper;
+import com.Polarice3.Goety.utils.MobUtil;
 import com.goetyfocusrevert.config.GoetyFocusRevertConfig;
 import net.minecraft.world.entity.LivingEntity;
 import org.spongepowered.asm.mixin.Mixin;
@@ -30,6 +32,9 @@ public abstract class BlackBeastMixin {
                     value = "INVOKE",
                     target = "Lcom/Polarice3/Goety/utils/MobUtil;isInSunlightNoRain(Lnet/minecraft/world/entity/LivingEntity;)Z"))
     private boolean goetyfinesse$ignoreSunlightForDayBuff(LivingEntity entity) {
+        if (GoetyFocusRevertConfig.BLACK_BEAST_RESTORE_VANILLA.get()) {
+            return MobUtil.isInSunlightNoRain(entity);
+        }
         return false;
     }
 
@@ -40,6 +45,9 @@ public abstract class BlackBeastMixin {
                     ordinal = 0,
                     target = "Lcom/Polarice3/Goety/utils/MathHelper;minecraftDayToTicks(I)I"))
     private int goetyfinesse$tickSecondThreshold(int days) {
+        if (GoetyFocusRevertConfig.BLACK_BEAST_RESTORE_VANILLA.get()) {
+            return MathHelper.minecraftDayToTicks(days);
+        }
         return GoetyFocusRevertConfig.blackBeastDayTicks(GoetyFocusRevertConfig.BLACK_BEAST_SECOND_STRENGTH_DAY.get());
     }
 
@@ -50,6 +58,9 @@ public abstract class BlackBeastMixin {
                     ordinal = 1,
                     target = "Lcom/Polarice3/Goety/utils/MathHelper;minecraftDayToTicks(I)I"))
     private int goetyfinesse$tickFirstThreshold(int days) {
+        if (GoetyFocusRevertConfig.BLACK_BEAST_RESTORE_VANILLA.get()) {
+            return MathHelper.minecraftDayToTicks(days);
+        }
         return GoetyFocusRevertConfig.blackBeastDayTicks(GoetyFocusRevertConfig.BLACK_BEAST_FIRST_STRENGTH_DAY.get());
     }
 
@@ -59,6 +70,9 @@ public abstract class BlackBeastMixin {
                     value = "INVOKE",
                     target = "Lcom/Polarice3/Goety/utils/MobUtil;isInSunlightNoRain(Lnet/minecraft/world/entity/LivingEntity;)Z"))
     private boolean goetyfinesse$ignoreSunlightForHitEffects(LivingEntity entity) {
+        if (GoetyFocusRevertConfig.BLACK_BEAST_RESTORE_VANILLA.get()) {
+            return MobUtil.isInSunlightNoRain(entity);
+        }
         return false;
     }
 
@@ -69,6 +83,9 @@ public abstract class BlackBeastMixin {
                     ordinal = 0,
                     target = "Lcom/Polarice3/Goety/utils/MathHelper;minecraftDayToTicks(I)I"))
     private int goetyfinesse$hitFirstThreshold(int days) {
+        if (GoetyFocusRevertConfig.BLACK_BEAST_RESTORE_VANILLA.get()) {
+            return MathHelper.minecraftDayToTicks(days);
+        }
         return GoetyFocusRevertConfig.blackBeastDayTicks(GoetyFocusRevertConfig.BLACK_BEAST_FIRST_STRENGTH_DAY.get());
     }
 
@@ -79,6 +96,9 @@ public abstract class BlackBeastMixin {
                     ordinal = 1,
                     target = "Lcom/Polarice3/Goety/utils/MathHelper;minecraftDayToTicks(I)I"))
     private int goetyfinesse$hitSecondThreshold(int days) {
+        if (GoetyFocusRevertConfig.BLACK_BEAST_RESTORE_VANILLA.get()) {
+            return MathHelper.minecraftDayToTicks(days);
+        }
         return GoetyFocusRevertConfig.blackBeastDayTicks(GoetyFocusRevertConfig.BLACK_BEAST_SECOND_STRENGTH_DAY.get());
     }
 }

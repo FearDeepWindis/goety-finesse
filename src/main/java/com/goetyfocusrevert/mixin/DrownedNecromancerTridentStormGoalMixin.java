@@ -1,5 +1,7 @@
 package com.goetyfocusrevert.mixin;
 
+import com.Polarice3.Goety.utils.MathHelper;
+import com.goetyfocusrevert.config.GoetyFocusRevertConfig;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -24,6 +26,9 @@ public abstract class DrownedNecromancerTridentStormGoalMixin {
 
     @Inject(method = "m_8056_", at = @At("TAIL"))
     private void goetyfinesse$alignStormWithAnimation(CallbackInfo ci) {
+        if (GoetyFocusRevertConfig.DROWNED_NECROMANCER_RESTORE_VANILLA.get()) {
+            return;
+        }
         this.spellTime = 50;
     }
 
@@ -34,6 +39,9 @@ public abstract class DrownedNecromancerTridentStormGoalMixin {
                     ordinal = 0,
                     target = "Lcom/Polarice3/Goety/utils/MathHelper;secondsToTicks(F)I"))
     private int goetyfinesse$keepStormAnimationUntilEnd(float seconds) {
+        if (GoetyFocusRevertConfig.DROWNED_NECROMANCER_RESTORE_VANILLA.get()) {
+            return MathHelper.secondsToTicks(seconds);
+        }
         return 0;
     }
 }

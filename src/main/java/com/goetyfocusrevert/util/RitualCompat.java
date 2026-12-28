@@ -3,6 +3,7 @@ package com.goetyfocusrevert.util;
 import com.Polarice3.Goety.common.ritual.RitualRequirements;
 import com.Polarice3.Goety.init.ModTags;
 import com.Polarice3.Goety.utils.BlockFinder;
+import com.goetyfocusrevert.config.GoetyFocusRevertConfig;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BiomeTags;
@@ -23,27 +24,37 @@ public final class RitualCompat {
     }
 
     public static boolean endRequirement(Player player, BlockPos pos, Level level) {
-        if (isEndRegion(level, pos)) {
-            return true;
+        boolean inEnd = isEndRegion(level, pos);
+        boolean structures = RitualRequirements.getStructures("end", player, pos, level);
+        if (inEnd) {
+            return GoetyFocusRevertConfig.RITUAL_END_IN_END_NO_STRUCTURE.get() || structures;
         }
-        return RitualRequirements.getStructures("end", player, pos, level);
+        return GoetyFocusRevertConfig.RITUAL_END_OUTSIDE_END.get() && structures;
     }
 
     public static boolean adeptNetherRequirement(Player player, BlockPos pos, Level level) {
-        if (isNetherRegion(level, pos)) {
-            return true;
+        boolean inNether = isNetherRegion(level, pos);
+        boolean structures = RitualRequirements.getStructures("adept_nether", player, pos, level);
+        if (inNether) {
+            return GoetyFocusRevertConfig.RITUAL_ADEPT_IN_NETHER_NO_STRUCTURE.get() || structures;
         }
-        return RitualRequirements.getStructures("adept_nether", player, pos, level);
+        return GoetyFocusRevertConfig.RITUAL_ADEPT_OUTSIDE_NETHER.get() && structures;
     }
 
     public static boolean expertNetherRequirement(Player player, BlockPos pos, Level level) {
-        if (!adeptNetherRequirement(player, pos, level)) {
+        if (GoetyFocusRevertConfig.RITUAL_EXPERT_REQUIRES_ADEPT.get()
+                && !adeptNetherRequirement(player, pos, level)) {
             return false;
         }
-        if (inNetherFortress(level, pos)) {
-            return true;
+        boolean structures = RitualRequirements.getStructures("expert_nether", player, pos, level);
+        if (isNetherRegion(level, pos)) {
+            if (GoetyFocusRevertConfig.RITUAL_EXPERT_IN_FORTRESS.get()
+                    && inNetherFortress(level, pos)) {
+                return true;
+            }
+            return structures;
         }
-        return RitualRequirements.getStructures("expert_nether", player, pos, level);
+        return GoetyFocusRevertConfig.RITUAL_EXPERT_OUTSIDE_NETHER.get() && structures;
     }
 
     public static boolean isEndRegion(Level level, BlockPos pos) {

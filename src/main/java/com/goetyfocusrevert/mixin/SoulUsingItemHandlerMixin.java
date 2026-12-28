@@ -1,6 +1,7 @@
 package com.goetyfocusrevert.mixin;
 
 import com.Polarice3.Goety.common.items.handler.SoulUsingItemHandler;
+import com.goetyfocusrevert.config.GoetyFocusRevertConfig;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -22,11 +23,17 @@ public abstract class SoulUsingItemHandlerMixin {
 
     @Inject(method = "setResolvedFocus", at = @At("HEAD"), cancellable = true)
     private void goetyfocusrevert$blockReservation(ItemStack focus, long time, boolean inBag, CallbackInfo ci) {
+        if (GoetyFocusRevertConfig.FOCUS_RESTORE_VANILLA.get()) {
+            return;
+        }
         ci.cancel();
     }
 
     @Inject(method = "isResolvedInBag", at = @At("HEAD"), cancellable = true)
     private void goetyfocusrevert$legacyInBagFlag(CallbackInfoReturnable<Boolean> cir) {
+        if (GoetyFocusRevertConfig.FOCUS_RESTORE_VANILLA.get()) {
+            return;
+        }
         SoulUsingItemHandler self = (SoulUsingItemHandler) (Object) this;
         cir.setReturnValue(!self.getSlot().m_41619_());
     }

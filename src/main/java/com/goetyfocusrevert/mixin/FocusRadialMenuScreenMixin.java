@@ -9,6 +9,7 @@ import com.Polarice3.Goety.common.items.handler.FocusBagItemHandler;
 import com.Polarice3.Goety.utils.TotemFinder;
 import com.Polarice3.Goety.utils.WandUtil;
 import com.goetyfocusrevert.GoetyFocusRevert;
+import com.goetyfocusrevert.config.GoetyFocusRevertConfig;
 import com.goetyfocusrevert.client.FocusBagActionItem;
 import com.goetyfocusrevert.client.FocusSlotRadialItem;
 import net.minecraft.client.Minecraft;
@@ -68,6 +69,9 @@ public abstract class FocusRadialMenuScreenMixin {
             cancellable = true
     )
     private void goetyfocusrevert$renderOldWheel(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks, CallbackInfo ci) {
+        if (GoetyFocusRevertConfig.FOCUS_RESTORE_VANILLA.get()) {
+            return;
+        }
         if (this.menu == null) {
             return;
         }

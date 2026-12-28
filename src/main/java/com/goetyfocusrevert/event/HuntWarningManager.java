@@ -68,6 +68,9 @@ public final class HuntWarningManager {
         if (capture == null) {
             return false;
         }
+        if (!GoetyFocusRevertConfig.ALERTS_ENABLE_HUNT_WARNING.get()) {
+            return false;
+        }
         if (IllagerAssaultListener.ILLAGER_LIST.isEmpty()) {
             return false;
         }

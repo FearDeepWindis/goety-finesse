@@ -37,6 +37,9 @@ public final class WightHintManager {
     }
 
     public static void onWightAdded(Entity entity) {
+        if (!GoetyFocusRevertConfig.ALERTS_ENABLE_WIGHT_HINT.get()) {
+            return;
+        }
         ServerPlayer trigger = TRIGGER.get();
         if (trigger == null) {
             return;

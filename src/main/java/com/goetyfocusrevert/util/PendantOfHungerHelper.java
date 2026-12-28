@@ -40,6 +40,10 @@ public final class PendantOfHungerHelper {
     private PendantOfHungerHelper() {
     }
 
+    public static boolean isEnabled() {
+        return GoetyFocusRevertConfig.PENDANT_ENABLED.get();
+    }
+
     public static int capacity() {
         return GoetyFocusRevertConfig.PENDANT_SOUL_CAPACITY.get();
     }
@@ -95,6 +99,9 @@ public final class PendantOfHungerHelper {
      * 服务端每 tick 调用一次（只有装备在 Curios 槽位里的那一件吊坠）。
      */
     public static void serverTick(Player player, ItemStack pendant, Level level) {
+        if (!isEnabled()) {
+            return;
+        }
         if (level.f_46443_) {
             return;
         }
@@ -140,7 +147,7 @@ public final class PendantOfHungerHelper {
      * 玩家击杀获得灵魂时：吊坠分走总能量的一半（向下取整），剩余仍由 Goety 正常发放。
      */
     public static void routeKillSouls(Player player, int soulGain) {
-        if (soulGain <= 0 || !isWearingPendant(player)) {
+        if (!isEnabled() || soulGain <= 0 || !isWearingPendant(player)) {
             SEHelper.increaseSouls(player, soulGain);
             return;
         }
@@ -175,7 +182,7 @@ public final class PendantOfHungerHelper {
      * 只恢复到 30% 最大生命值，不提供任何额外效果。
      */
     public static boolean tryRevive(Player player, ItemStack pendant, Level level) {
-        if (isOnCooldown(player)) {
+        if (!isEnabled() || !GoetyFocusRevertConfig.PENDANT_REVIVE_ENABLED.get() || isOnCooldown(player)) {
             return false;
         }
         int cap = capacity();
@@ -193,7 +200,9 @@ public final class PendantOfHungerHelper {
             return false;
         }
         player.m_21153_(Math.max(1.0F, heal));
-        setSoul(pendant, 0);
+        int consumePercent = GoetyFocusRevertConfig.PENDANT_REVIVE_SOUL_CONSUME_PERCENT.get();
+        int consumed = (int) Math.ceil((double) soul * (double) consumePercent / 100.0D);
+        setSoul(pendant, Math.max(0, soul - consumed));
         startCooldown(player);
         if (player instanceof ServerPlayer serverPlayer) {
             int invulnerableTicks = GoetyFocusRevertConfig.PENDANT_REVIVE_INVULNERABILITY_TICKS.get();
@@ -209,7 +218,7 @@ public final class PendantOfHungerHelper {
      * 扣除配置的灵魂能量（默认 50），返回 true 表示应再追加一次相同回血。
      */
     public static boolean trySpendForLichExtraHeal(Player player) {
-        if (isOnCooldown(player)) {
+        if (!isEnabled() || !GoetyFocusRevertConfig.PENDANT_LICH_EXTRA_HEAL_ENABLED.get() || isOnCooldown(player)) {
             return false;
         }
         if (player.m_21223_() >= player.m_21233_()) {

@@ -5,6 +5,7 @@ import com.Polarice3.Goety.common.items.handler.SoulUsingItemHandler;
 import com.Polarice3.Goety.common.network.client.focus.CAddFocusToBagPacket;
 import com.Polarice3.Goety.init.ModSounds;
 import com.Polarice3.Goety.utils.TotemFinder;
+import com.goetyfocusrevert.config.GoetyFocusRevertConfig;
 import com.goetyfocusrevert.util.EdenStaffCompat;
 import com.goetyfocusrevert.util.WandBagStore;
 import com.goetyfocusrevert.util.WandFinder;
@@ -32,6 +33,9 @@ public abstract class CAddFocusToBagPacketMixin {
     private static void goetyfocusrevert$legacyConsume(CAddFocusToBagPacket packet,
                                                        Supplier<NetworkEvent.Context> ctx,
                                                        CallbackInfo ci) {
+        if (GoetyFocusRevertConfig.FOCUS_RESTORE_VANILLA.get()) {
+            return;
+        }
         ci.cancel();
         ctx.get().enqueueWork(() -> {
             Player player = ctx.get().getSender();
