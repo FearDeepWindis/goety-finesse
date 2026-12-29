@@ -83,6 +83,11 @@ public final class GoetyFocusRevertConfig {
     // warlock
     public static final ForgeConfigSpec.BooleanValue WARLOCK_RESTORE_VANILLA;
 
+    // whisperer
+    public static final ForgeConfigSpec.BooleanValue WHISPERER_WILD_ROBE_EXTRA_SPELL;
+    public static final ForgeConfigSpec.BooleanValue WHISPERER_FOCUS_ENCHANTMENTS;
+    public static final ForgeConfigSpec.BooleanValue WHISPERER_REMOVE_EMPTY_CAST;
+
     static {
         ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
 
@@ -288,6 +293,25 @@ public final class GoetyFocusRevertConfig {
                 .comment("Restore Goety's original Warlock AI (allies are re-buffed with Berserk Fungus even if they already have all three effects).",
                         "Default false keeps this mod's fix that skips redundant buffs.")
                 .define("restoreVanilla", false);
+        builder.pop();
+
+        builder.push("whisperer");
+        WHISPERER_WILD_ROBE_EXTRA_SPELL = builder
+                .comment("Whisperer/Wavewhisperer summoned while wearing Wild Robes cast an additional random spell",
+                        "(one of the remaining two, not the same as the primary) together with the primary spell.",
+                        "The flag is fixed at summon time like Upgraded: removing the robe later does not disable it.")
+                .define("wildRobeExtraSpell", true);
+        WHISPERER_FOCUS_ENCHANTMENTS = builder
+                .comment("Whisperer/Wavewhisperer inherit Potency and Duration from their Whispering Focus",
+                        "and pass them to their summoned vines with Overgrowth/Entangling-like rules.",
+                        "Quick Growing Vine: Duration adds seconds. Poison Quill Vine: Duration uses 7*(duration+1)",
+                        "and Potency applies BUFF. Entangle Vines: Duration extends lifespan, damage is unchanged.")
+                .define("focusEnchantments", true);
+        WHISPERER_REMOVE_EMPTY_CAST = builder
+                .comment("Remove the empty cast from Whisperer's spell roll and normalize the three real spells",
+                        "(original weights 55%/12.5%/20% -> 384/89/139 out of 612).",
+                        "Set false to keep Goety's original roll including the 12.5% empty cast.")
+                .define("removeEmptyCast", true);
         builder.pop();
 
         SPEC = builder.build();

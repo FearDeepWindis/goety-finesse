@@ -54,7 +54,10 @@
     "DrownedNecromancerRapidShotGoalMixin",
     "WarlockServantBuffMixin",
     "WarlockBuffMixin",
-    "NecroBrazierHopperMixin"
+    "NecroBrazierHopperMixin",
+    "WhispererAccessor",
+    "WhisperSpellMixin",
+    "WhispererSummonGoalMixin"
   ],
   "client": [
     "FocusRadialMenuScreenMixin"
