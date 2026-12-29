@@ -34,12 +34,18 @@ public final class ClientModEvents {
             GLFW.GLFW_KEY_Z,
             "key.categories.goety_finesse");
 
+    public static final KeyMapping OPEN_GRIMOIRE = new KeyMapping(
+            "key.goety_finesse.open_grimoire",
+            GLFW.GLFW_KEY_X,
+            "key.categories.goety_finesse");
+
     private ClientModEvents() {
     }
 
     @SubscribeEvent
     public static void onRegisterKeyMappings(RegisterKeyMappingsEvent event) {
         event.register(TOGGLE_FOCUS);
+        event.register(OPEN_GRIMOIRE);
     }
 
     @SubscribeEvent

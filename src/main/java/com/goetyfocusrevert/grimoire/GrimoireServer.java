@@ -115,6 +115,18 @@ public final class GrimoireServer {
         ModNetwork.sendGrimoireData(player, buildSnapshot(player, kind, player.m_6144_()));
     }
 
+    /** Opens the screen for whichever grimoire the player is holding (main hand first, then off hand). */
+    public static void openForHeldBook(ServerPlayer player) {
+        GrimoireKind kind = GrimoireKind.fromStack(player.m_21205_());
+        if (kind == null) {
+            kind = GrimoireKind.fromStack(player.m_21206_());
+        }
+        if (kind == null) {
+            return;
+        }
+        ModNetwork.sendGrimoireData(player, buildSnapshot(player, kind, player.m_6144_()));
+    }
+
     private static boolean holdsBook(ServerPlayer player, GrimoireKind kind) {
         return GrimoireKind.fromStack(player.m_21205_()) == kind
                 || GrimoireKind.fromStack(player.m_21206_()) == kind;

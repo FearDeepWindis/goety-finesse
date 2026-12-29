@@ -56,6 +56,11 @@ public final class ModNetwork {
                 .decoder(S2CGrimoireData::decode)
                 .consumerMainThread((msg, ctx) -> S2CGrimoireData.handle(msg))
                 .add();
+        CHANNEL.messageBuilder(C2SOpenGrimoire.class, 6)
+                .encoder(C2SOpenGrimoire::encode)
+                .decoder(C2SOpenGrimoire::decode)
+                .consumerMainThread((msg, ctx) -> C2SOpenGrimoire.handle(ctx.get().getSender(), msg))
+                .add();
     }
 
     /** Sends our hunt countdown packet through OUR channel (never Goety's channel). */

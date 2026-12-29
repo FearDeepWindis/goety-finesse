@@ -1,7 +1,9 @@
 package com.goetyfocusrevert.client;
 
 import com.goetyfocusrevert.GoetyFocusRevert;
+import com.goetyfocusrevert.grimoire.GrimoireKind;
 import com.goetyfocusrevert.network.C2SOpenWandBag;
+import com.goetyfocusrevert.network.C2SOpenGrimoire;
 import com.goetyfocusrevert.network.ModNetwork;
 import net.minecraft.client.Minecraft;
 import net.minecraftforge.api.distmarker.Dist;
@@ -75,6 +77,15 @@ public final class ClientTickHandler {
         if (ClientModEvents.TOGGLE_FOCUS.m_90859_()) {
             if (minecraft.f_91074_ != null && minecraft.f_91080_ == null) {
                 ModNetwork.CHANNEL.sendToServer(new C2SOpenWandBag());
+            }
+        }
+
+        // X 键：手持亲善/怨恨/坚守之书时打开管理界面。
+        if (ClientModEvents.OPEN_GRIMOIRE.m_90859_()) {
+            if (minecraft.f_91074_ != null && minecraft.f_91080_ == null
+                    && (GrimoireKind.fromStack(minecraft.f_91074_.m_21205_()) != null
+                    || GrimoireKind.fromStack(minecraft.f_91074_.m_21206_()) != null)) {
+                ModNetwork.CHANNEL.sendToServer(new C2SOpenGrimoire());
             }
         }
     }

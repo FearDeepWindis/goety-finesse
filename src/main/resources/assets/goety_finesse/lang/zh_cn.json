@@ -1,5 +1,6 @@
 {
   "key.goety_finesse.toggle_focus": "打开魔杖的储存聚晶包界面",
+  "key.goety_finesse.open_grimoire": "打开魔法书管理界面",
   "key.categories.goety_finesse": "诡厄巧思",
   "enchantment.goety_finesse.tesseract_capacity": "扩容",
   "enchantment.goety_finesse.tesseract_capacity.desc": "每级使奥术方匣的基础容量提升 50%。",

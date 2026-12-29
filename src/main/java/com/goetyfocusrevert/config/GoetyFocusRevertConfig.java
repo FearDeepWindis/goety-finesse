@@ -238,8 +238,9 @@ public final class GoetyFocusRevertConfig {
         builder.push("grimoire");
         GRIMOIRE_ENABLE_SCREEN = builder
                 .comment("Right-clicking air with a Goodwill/Grudge/Grounding Grimoire opens this mod's management screen.",
-                        "When disabled, the grimoires use Goety's original right-click behaviour.")
-                .define("enableScreen", true);
+                        "Default false; the management screen is opened with the grimoire key (default X) instead.",
+                        "Right-clicking a living entity always uses Goety's original add/remove interaction.")
+                .define("enableScreen", false);
         builder.pop();
 
         builder.push("necromancer");

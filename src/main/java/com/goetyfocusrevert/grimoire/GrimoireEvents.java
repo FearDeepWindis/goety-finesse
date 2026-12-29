@@ -57,15 +57,16 @@ public final class GrimoireEvents {
     private static boolean isLookingAtLivingEntity(Player player) {
         Vec3 eye = player.m_20299_(1.0F);
         Vec3 look = player.m_20252_(1.0F);
-        Vec3 end = eye.m_82549_(look.m_82490_(3.0D));
-        AABB box = player.m_20191_().m_82383_(look.m_82490_(3.0D)).m_82400_(1.0D);
+        double reach = 4.5D;
+        Vec3 end = eye.m_82549_(look.m_82490_(reach));
+        AABB box = player.m_20191_().m_82383_(look.m_82490_(reach)).m_82400_(1.0D);
         EntityHitResult hit = ProjectileUtil.m_37287_(player, eye, end, box,
                 new java.util.function.Predicate<Entity>() {
                     @Override
                     public boolean test(Entity entity) {
                         return entity instanceof LivingEntity && entity.m_6084_() && !entity.m_5833_();
                     }
-                }, 0.3D);
+                }, reach);
         return hit != null && hit.m_82443_() != null;
     }
 }
