@@ -57,7 +57,11 @@
     "NecroBrazierHopperMixin",
     "WhispererAccessor",
     "WhisperSpellMixin",
-    "WhispererSummonGoalMixin"
+    "WhispererSummonGoalMixin",
+    "BlastlingRangedGoalMixin",
+    "AbstractBlastlingMixin",
+    "LivingEntityTangleEffectMixin",
+    "SnarelingGoopMixin"
   ],
   "client": [
     "FocusRadialMenuScreenMixin"

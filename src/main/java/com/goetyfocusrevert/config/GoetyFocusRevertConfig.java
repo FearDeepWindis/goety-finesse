@@ -87,6 +87,8 @@ public final class GoetyFocusRevertConfig {
     public static final ForgeConfigSpec.BooleanValue WHISPERER_WILD_ROBE_EXTRA_SPELL;
     public static final ForgeConfigSpec.BooleanValue WHISPERER_FOCUS_ENCHANTMENTS;
     public static final ForgeConfigSpec.BooleanValue WHISPERER_REMOVE_EMPTY_CAST;
+    public static final ForgeConfigSpec.BooleanValue ENDERLING_BLASTLING_KITE;
+    public static final ForgeConfigSpec.BooleanValue ENDERLING_SNARELING_BIND_BOSS;
 
     static {
         ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
@@ -312,6 +314,20 @@ public final class GoetyFocusRevertConfig {
                         "(original weights 55%/12.5%/20% -> 384/89/139 out of 612).",
                         "Set false to keep Goety's original roll including the 12.5% empty cast.")
                 .define("removeEmptyCast", true);
+        builder.pop();
+
+        builder.push("enderling");
+        ENDERLING_BLASTLING_KITE = builder
+                .comment("Blastlings keep firing while retreating from close enemies instead of stopping when the target gets close.",
+                        "Also prevents the hide-and-teleport step from interrupting the retreat.",
+                        "Applies to hostile and summoned Blastlings. Set false to use Goety's original AI.")
+                .define("blastlingKite", true);
+        ENDERLING_SNARELING_BIND_BOSS = builder
+                .comment("When a Snareling's goop hits a boss/untangleable creature it cannot tangle, that Snareling binds it.",
+                        "The bound boss is rooted like Tangled without a status effect, is forced to target the binding Snareling,",
+                        "and only the bound boss can damage that Snareling until one of them dies.",
+                        "Applies to hostile and summoned Snarelings. Set false to use Goety's original AI.")
+                .define("snarelingBindBoss", true);
         builder.pop();
 
         SPEC = builder.build();
