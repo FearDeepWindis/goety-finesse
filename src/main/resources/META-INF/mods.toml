@@ -5,7 +5,7 @@ issueTrackerURL="https://github.com/FearDeepWindis/goety-finesse/issues"
 
 [[mods]]
 modId="goety_finesse"
-version="1.16.2"
+version="1.16.5"
 displayName="Goety Finesse"
 authors="local patch"
 description='''
