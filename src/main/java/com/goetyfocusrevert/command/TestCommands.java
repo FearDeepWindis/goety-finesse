@@ -6,6 +6,7 @@ import com.goetyfocusrevert.event.HuntWarningManager;
 import com.goetyfocusrevert.event.WightHintManager;
 import com.goetyfocusrevert.network.ModNetwork;
 import com.goetyfocusrevert.util.PendantOfHungerHelper;
+import com.Polarice3.Goety.common.events.WightSpawner;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -92,7 +93,14 @@ public final class TestCommands {
     private static int wight(CommandSourceStack source) throws CommandSyntaxException {
         ServerPlayer player = source.m_81375_();
         ServerLevel level = (ServerLevel) player.m_9236_();
-        boolean spawned = WightHintManager.summonFromTick(level, player, 20);
+        WightHintManager.beginNaturalTick();
+        boolean spawned;
+        try {
+            WightHintManager.captureNaturalTrigger(player);
+            spawned = WightSpawner.summonWight(level, player, 20);
+        } finally {
+            WightHintManager.endNaturalTick();
+        }
         if (spawned) {
             source.m_288197_(() -> Component.m_237115_("command.goety_finesse.wight.ok"), false);
             return 1;

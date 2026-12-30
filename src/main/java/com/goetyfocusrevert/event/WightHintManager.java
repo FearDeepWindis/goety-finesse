@@ -1,6 +1,5 @@
 package com.goetyfocusrevert.event;
 
-import com.Polarice3.Goety.common.events.WightSpawner;
 import com.Polarice3.Goety.common.items.ModItems;
 import com.Polarice3.Goety.utils.CuriosFinder;
 import com.goetyfocusrevert.config.GoetyFocusRevertConfig;
@@ -13,27 +12,35 @@ import net.minecraft.world.entity.player.Player;
 /**
  * Tracks the player whose natural wight spawn (WightSpawner#tick -> summonWight) is running,
  * so the spawn location hint is only sent for natural spawns triggered by that player.
- * Command/force spawns call summonWight directly and never go through {@link #summonFromTick}.
+ * Command/force spawns call summonWight directly and are not inside a natural tick call.
  */
 public final class WightHintManager {
 
+    private static final ThreadLocal<Boolean> IN_NATURAL_TICK = new ThreadLocal<>();
     private static final ThreadLocal<ServerPlayer> TRIGGER = new ThreadLocal<>();
 
     private WightHintManager() {
     }
 
-    public static boolean summonFromTick(ServerLevel level, Player player, int sePercent) {
-        ServerPlayer previous = TRIGGER.get();
-        TRIGGER.set(player instanceof ServerPlayer serverPlayer ? serverPlayer : null);
-        try {
-            return WightSpawner.summonWight(level, player, sePercent);
-        } finally {
-            if (previous == null) {
-                TRIGGER.remove();
-            } else {
-                TRIGGER.set(previous);
-            }
+    public static void beginNaturalTick() {
+        IN_NATURAL_TICK.set(Boolean.TRUE);
+    }
+
+    public static void endNaturalTick() {
+        IN_NATURAL_TICK.remove();
+        TRIGGER.remove();
+    }
+
+    public static void captureNaturalTrigger(Player player) {
+        if (Boolean.TRUE.equals(IN_NATURAL_TICK.get()) && player instanceof ServerPlayer serverPlayer) {
+            TRIGGER.set(serverPlayer);
+        } else {
+            TRIGGER.remove();
         }
+    }
+
+    public static void releaseTrigger() {
+        TRIGGER.remove();
     }
 
     public static void onWightAdded(Entity entity) {
@@ -61,6 +68,7 @@ public final class WightHintManager {
     }
 
     public static void clear() {
+        IN_NATURAL_TICK.remove();
         TRIGGER.remove();
     }
 }
